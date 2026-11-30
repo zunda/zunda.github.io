@@ -1,7 +1,7 @@
 ---
 layout: post
 title:  "ハードウェアセキュリティキーを使うサービスを書いてみる・勉強編"
-date:   2026-11-29 18:00:00 -1000
+date:   2026-11-29 16:40:00 -1000
 categories: webauthn fidou2f fido2 rails
 ---
 
