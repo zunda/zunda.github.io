@@ -57,3 +57,4 @@ Wikipediaのページ[WebAuthn](https://en.wikipedia.org/wiki/WebAuthn)による
 
 webauthn-rubyレポジトリのオーナー[Cedarcode](https://github.com/cedarcode)は、[webauthn-rails](https://github.com/cedarcode/webauthn-rails) gemも公開してくれている。このgemではRailsのジェネレータやPasskeyや第二要素を追加するパスなども提供しているようだ。
 
+[実装編]({% link _posts/2026-11-30-webauthn-rails.md %})に続きます。

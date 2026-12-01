@@ -5,7 +5,7 @@ date:   2026-11-30 16:10:00 -1000
 categories: webauthn fidou2f fido2 rails
 ---
 
-2026年秋にTwitter/Xの日本語圏でYubiKeyが流行っているのを眺めて、そろそろ自分でサービス側を触ってみたいなあと思い始めました。その第一歩として、[以前のエントリー]({% link _posts/2026-11-29-webauthn-api.md %})ではWeb Authentication APIの概要をまとめRuby on Railsでの実装例を参照しました。本稿では、[webauthn-rails](https://github.com/cedarcode/webauthn-rails) gemを利用してサービスを書いてみます。
+2026年秋にTwitter/Xの日本語圏でYubiKeyが流行っているのを眺めて、そろそろ自分でサービス側を触ってみたいなあと思い始めました。その第一歩として、[勉強編]({% link _posts/2026-11-29-webauthn-api.md %})ではWeb Authentication APIの概要をまとめRuby on Railsでの実装例を参照しました。本稿では、[webauthn-rails](https://github.com/cedarcode/webauthn-rails) gemを利用してサービスを書いてみます。
 
 本稿は作業の進捗に従って更新します。
 
@@ -29,7 +29,7 @@ $ git commit -m 'Run rails new'
 
 起動するかな？デュアルスタックで起動してくるんだ。ブラウザからRailsのロゴをあしらった簡素なページを閲覧することができた。
 
-```
+```shell
 $ bundle exec rails db:migrate
 $ bundle exec rails server
   :
@@ -41,7 +41,7 @@ $ bundle exec rails server
 ### Rails generate authentidation
 Rails Authentication systemのガイド[Securing Rails Applications](https://guides.rubyonrails.org/security.html#authentication)に従ってユーザー、パスワード、セッションを管理する機能を生成する。
 
-```
+```shell
 $ bundle exec rails generate authentication
 $ bundle exec rails db:migrate
 $ git add .
