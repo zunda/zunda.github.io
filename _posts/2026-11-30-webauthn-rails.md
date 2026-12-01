@@ -5,7 +5,7 @@ date:   2026-11-30 16:10:00 -1000
 categories: webauthn fidou2f fido2 rails
 ---
 
-2026年秋にTwitter/Xの日本語圏でYubiKeyが流行っているのを眺めて、そろそろ自分でサービス側を触ってみたいなあと思い始めました。その第一歩として、[以前のエントリー]({% link _posts/2026-11-30-webauthn-rails.md %})ではWeb Authentication APIの概要をまとめRuby on Railsでの実装例を参照しました。本稿では、[webauthn-rails](https://github.com/cedarcode/webauthn-rails) gemを利用してサービスを書いてみます。
+2026年秋にTwitter/Xの日本語圏でYubiKeyが流行っているのを眺めて、そろそろ自分でサービス側を触ってみたいなあと思い始めました。その第一歩として、[以前のエントリー]({% link _posts/2026-11-29-webauthn-api.md %})ではWeb Authentication APIの概要をまとめRuby on Railsでの実装例を参照しました。本稿では、[webauthn-rails](https://github.com/cedarcode/webauthn-rails) gemを利用してサービスを書いてみます。
 
 本稿は作業の進捗に従って更新します。
 
