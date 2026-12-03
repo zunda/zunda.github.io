@@ -75,7 +75,7 @@ Rails Authentication systemのガイド[Securing Rails Applications](https://gui
 まずはホームページを追加する。
 
 ```
-$ bundle exec rails generate controller Home show
+$ bundle exec rails generate controller Home index
 ```
 
 `app/controllers/application_controller.rb`で`include Authentication`されているとデフォルトでページの閲覧にログイン済みのセッションを求めるようだ。生成された`app/controllers/home_controller.rb`に`allow_unauthenticated_access`を追加してログイン前でも閲覧できるようにする:
@@ -87,7 +87,7 @@ class HomeController < ApplicationController
 end
 ```
 
-`app/views/home/show.html.erb`に現在利用可能なパスを書いておく:
+`app/views/home/index.html.erb`に現在利用可能なパスを書いておく:
 
 ```erb
 <h1>Try WebAuthn Rails</h1>
@@ -98,9 +98,9 @@ end
 
 ```ruby
 Rails.application.routes.draw do
-  #get "home/show"
+  #get "home/index"
   # 中略
-  root "home#show"
+  root "home#index"
 end
 ```
 
