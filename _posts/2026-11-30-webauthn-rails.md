@@ -111,7 +111,7 @@ end
 # 前略
   <body>
     <nav>
-      <%= button_to "Home", root_path unless current_page?(root_path) %>
+      <%= button_to "Home", root_path, method: :get unless current_page?(root_path) %>
       <%= button_to "Log in", new_session_path, method: :get unless authenticated? or current_page?(new_session_path) %>
       <%= button_to "Log out", session_path, method: :delete if authenticated? %>
     </nav>
@@ -130,6 +130,28 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     get root_url
     assert_response :success
   end
+end
+```
+
+ログアウト後にホームページに遷移する。`app/controllers/sessions_controller.rb`の`destroy`メソッドを下記の様に変更する。
+
+```ruby
+def destroy
+  terminate_session
+  redirect_to root_path, status: :see_other
+end
+```
+
+`test/controllers/sessions_controller_test.rb`の`"destroy"`テストを下記のように変更する。
+
+```ruby
+test "destroy" do
+  sign_in_as(User.take)
+
+  delete session_path
+
+  assert_redirected_to root_path
+  assert_empty cookies[:session_id]
 end
 ```
 
