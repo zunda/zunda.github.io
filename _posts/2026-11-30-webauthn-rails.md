@@ -2,7 +2,7 @@
 layout: post
 title:  "ハードウェアセキュリティキーを使うサービスを書いてみる・実装編"
 date:   2026-11-30 16:10:00 -1000
-last_modified_at: 2026-12-03 16:15:00 -1000
+last_modified_at: 2026-12-03 16:30:00 -1000
 categories: webauthn fidou2f fido2 rails
 ---
 
@@ -156,4 +156,81 @@ require "test_helper"
 class PasswordsControllerTest < ActionDispatch::IntegrationTest
   setup { skip "Not impelmented"; @user = User.take }
 # 後略
+```
+
+## WebAuthn Rails
+[WebAuthn RailsのREADME](https://github.com/cedarcode/webauthn-rails#usage)に従って進める。
+
+```shell
+$ bundle add webauthn-rails --group development
+# 中略
+Fetching webauthn-rails 0.1.2
+Installing webauthn-rails 0.1.2
+$ bin/rails generate webauthn_authentication
+        gsub  app/controllers/sessions_controller.rb
+      insert  app/controllers/concerns/authentication.rb
+      create  app/controllers/passkeys_controller.rb
+      create  app/controllers/webauthn_sessions_controller.rb
+      create  app/controllers/second_factor_authentications_controller.rb
+      create  app/controllers/second_factor_webauthn_credentials_controller.rb
+      invoke  erb
+      create    app/views/passkeys/new.html.erb
+      create    app/views/second_factor_authentications/new.html.erb
+      create    app/views/second_factor_webauthn_credentials/new.html.erb
+      append    app/views/sessions/new.html.erb
+You must either be running with node (package.json) or importmap-rails (config/importmap.rb) to use this gem.
+You must either be running with node (package.json) or importmap-rails (config/importmap.rb) to use this gem.
+         run  bundle add webauthn
+      create  config/initializers/webauthn.rb
+    generate  migration
+       rails  generate migration AddWebauthnToUsers webauthn_id:string
+      invoke  active_record
+      create    db/migrate/20261204022455_add_webauthn_to_users.rb
+      insert  app/models/user.rb
+      insert  config/routes.rb
+      create  app/models/webauthn_credential.rb
+    generate  migration
+       rails  generate migration CreateWebauthnCredentials user:references! external_id:string:uniq public_key:string nickname:string sign_count:integer{8} authentication_factor:integer{1}!
+      invoke  active_record
+      create    db/migrate/20261204022456_create_webauthn_credentials.rb
+      invoke  test_unit
+      create    test/controllers/passkeys_controller_test.rb
+      create    test/controllers/webauthn_sessions_controller_test.rb
+      create    test/controllers/second_factor_authentications_controller_test.rb
+      create    test/controllers/second_factor_webauthn_credentials_controller_test.rb
+      create    test/system/manage_webauthn_credentials_test.rb
+      create    test/test_helpers/virtual_authenticator_test_helper.rb
+
+Almost done! Now edit `config/initializers/webauthn.rb` and set the `allowed_origins` and `rp_name` for your app.
+```
+
+`config/initializers/webauthn.rb`を下記のように編集する。
+
+```ruby
+WebAuthn.configure do |config|
+  # This value needs to match `window.location.origin` evaluated by
+  # the User Agent during registration and authentication ceremonies.
+  config.allowed_origins = [ "http://localhost" ]
+
+  # Relying Party name for display purposes
+  config.rp_name = "Try Webauthn Rails"
+end
+```
+
+データベースマイグレーションを走らせる。
+
+```shell
+$ bin/rails db:migrate
+== 20261204022455 AddWebauthnToUsers: migrating ===============================
+-- add_column(:users, :webauthn_id, :string)
+   -> 0.0027s
+== 20261204022455 AddWebauthnToUsers: migrated (0.0028s) ======================
+
+== 20261204022456 CreateWebauthnCredentials: migrating ========================
+-- create_table(:webauthn_credentials)
+   -> 0.0053s
+-- add_index(:webauthn_credentials, :external_id, {unique: true})
+   -> 0.0011s
+== 20261204022456 CreateWebauthnCredentials: migrated (0.0065s) ===============
+
 ```
