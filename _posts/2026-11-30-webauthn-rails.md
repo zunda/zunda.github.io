@@ -254,5 +254,26 @@ $ bin/rails db:migrate
 -- add_index(:webauthn_credentials, :external_id, {unique: true})
    -> 0.0011s
 == 20261204022456 CreateWebauthnCredentials: migrated (0.0065s) ===============
+```
 
+### ホームページからのリンク
+Passkeyや第二要素を追加するページへのリンクを追加する。`app/views/home/index.html.erb`を下記のように変更する。
+
+```etb
+<h1>Try WebAuthn Rails</h1>
+<% if authenticated? %>
+<ul>
+<li><%= link_to "Add a second factor credential", new_second_factor_webauthn_credential_path %>
+<li><%= link_to "Add a passkey", new_passkey_path %>
+</ul>
+<% else %>
+<p>Add a user to this application through rails console:</p>
+<pre>
+$ bundle exec rails console
+> User.create! \
+    email_address: "test@localhost", \
+    password: "password", \
+    password_confirmation: "password"
+</pre>
+<% end %>
 ```
