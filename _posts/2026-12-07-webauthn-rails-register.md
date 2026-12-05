@@ -1,0 +1,12 @@
+---
+layout: post
+title:  "ハードウェアセキュリティキーを使うサービスを書いてみる・観察編"
+date:   2026-12-07 00:00:00 -1000
+categories: webauthn fidou2f fido2 rails
+---
+
+2026年秋にTwitter/Xの日本語圏でYubiKeyが流行っているのを眺めて、そろそろ自分でサービス側を触ってみたいなあと思い始めました。その第一歩として、[勉強編]({% link _posts/2026-11-29-webauthn-api.md %})でWeb Authentication APIの概要をまとめ、[実装編]({% link _posts/2026-11-30-webauthn-rails.md %})でRailsアプリケーションを実装してみました。本編では、このアプリケーションの動作を観察していきます。
+
+この記事で作業を進めているコードを[zunda/try-webauthn-rails](https://github.com/zunda/try-webauthn-rails)で公開しています。Force pushが起きる可能性が高いです。
+
+本稿は作業の進捗に従って更新します。
