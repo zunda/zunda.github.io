@@ -2,11 +2,11 @@
 layout: post
 title:  "ハードウェアセキュリティキーを使うサービスを書いてみる・実装編"
 date:   2026-11-30 16:10:00 -1000
-last_modified_at: 2026-12-03 16:30:00 -1000
+last_modified_at: 2026-12-04 16:50:00 -1000
 categories: webauthn fidou2f fido2 rails
 ---
 
-2026年秋にTwitter/Xの日本語圏でYubiKeyが流行っているのを眺めて、そろそろ自分でサービス側を触ってみたいなあと思い始めました。その第一歩として、[勉強編]({% link _posts/2026-11-29-webauthn-api.md %})ではWeb Authentication APIの概要をまとめRuby on Railsでの実装例を参照しました。本稿では、[webauthn-rails](https://github.com/cedarcode/webauthn-rails) gemを利用してサービスを書いてみます。
+2026年秋にTwitter/Xの日本語圏でYubiKeyが流行っているのを眺めて、そろそろ自分でサービス側を触ってみたいなあと思い始めました。その第一歩として、[勉強編]({% link _posts/2026-11-29-webauthn-api.md %})ではWeb Authentication APIの概要をまとめRuby on Railsでの実装例を参照しました。本稿では、[webauthn-rails](https://github.com/cedarcode/webauthn-rails) gemを利用してRailsアプリケーションを書いてみます。
 
 いちからRailsのアプリケーションを書くのは久しぶりで、いろいろと作法を忘れています。おかしい点があれば[連絡先](https://zunda.ninja/contacts)にツッコミをいただけるとうれしいです。
 
@@ -317,3 +317,5 @@ $ bundle exec rails console
 </pre>
 <% end %>
 ```
+
+ここまでの作業で、このアプリケーションでログイン・ログアウト・第二認証要素の登録などができるようになった。

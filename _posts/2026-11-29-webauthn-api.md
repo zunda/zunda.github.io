@@ -7,7 +7,7 @@ categories: webauthn fidou2f fido2 rails
 
 2026年秋にTwitter/Xの日本語圏でYubiKeyが流行っているのを眺めて、そろそろ自分でサービス側を触ってみたいなあと思い始めました。その第一歩として、本稿では、ウェブブラウザとハードウェアセキュリティキーのやりとりを担うWeb Authentication API (WebAuthn)を中心に、サービスとFIDO2 (Passkey)やFIDO U2F (認証の第二要素)準拠のハードウェアセキュリティキーとがどのようにやりとりするのか、MDNによるドキュメント[Web Authentication API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Authentication_API)を要約します。
 
-このサービスの実装を始めました。[実装編]({% link _posts/2026-11-30-webauthn-rails.md %})を更新していきます。
+このRailsアプリケーションの実装を始めました。[実装編]({% link _posts/2026-11-30-webauthn-rails.md %})を更新していきます。
 
 ## Web Authentication API
 WebAuthnとも呼ばれるこのAPIは、ウェブブラウザなどのユーザーエージェントのJavaScript環境で動作して、サービス(relying party)とハードウェアセキュリティキーなど認証器とのやりとりを仲介するもので、
