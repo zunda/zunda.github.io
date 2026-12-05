@@ -180,6 +180,46 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
 # 後略
 ```
 
+## Stimulus for Rails
+[WebAuthn Railsが要求する](https://github.com/cedarcode/webauthn-rails#requirements)、`stimulus-rails`をインストールする。このgemが動作するには、アプリケーションでJavaScriptが動作する環境(nodeか[Importmap for Rails](https://github.com/rails/importmap-rails))が必要なようだ。ここではImportmap for Railsを試す。
+
+```shell
+$ bundle add importmap-rails
+$ bundle exec rails importmap:install
+       apply  …/vendor/bundle/ruby/4.0.0/gems/importmap-rails-2.2.3/lib/install/install.rb
+  Add Importmap include tags in application layout
+      insert    app/views/layouts/application.html.erb
+  Create application.js module as entrypoint
+      create    app/javascript/application.js
+  Use vendor/javascript for downloaded pins
+      create    vendor/javascript
+      create    vendor/javascript/.keep
+  Configure importmap paths in config/importmap.rb
+      create    config/importmap.rb
+  Copying binstub
+      create    bin/importmap
+         run  bundle install --quiet
+$ bundle add stimulus-rails
+$ bundle exec rails stimulus:install
+       apply  …/vendor/bundle/ruby/4.0.0/gems/stimulus-rails-1.3.4/lib/install/stimulus_with_importmap.rb
+  Create controllers directory
+      create    app/javascript/controllers
+      create    app/javascript/controllers/index.js
+      create    app/javascript/controllers/application.js
+      create    app/javascript/controllers/hello_controller.js
+  Import Stimulus controllers
+      append    app/javascript/application.js
+  Pin Stimulus
+  Appending: pin "@hotwired/stimulus", to: "stimulus.min.js"
+      append    config/importmap.rb
+  Appending: pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
+      append    config/importmap.rb
+  Pin all controllers
+  Appending: pin_all_from "app/javascript/controllers", under: "controllers"
+      append    config/importmap.rb
+         run  bundle install --quiet
+```
+
 ## WebAuthn Rails
 [WebAuthn RailsのREADME](https://github.com/cedarcode/webauthn-rails#usage)に従って進める。
 
