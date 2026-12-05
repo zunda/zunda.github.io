@@ -181,7 +181,7 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
 ```
 
 ## Stimulus for Rails
-[WebAuthn Railsが要求する](https://github.com/cedarcode/webauthn-rails#requirements)、`stimulus-rails`をインストールする。このgemが動作するには、アプリケーションでJavaScriptが動作する環境(nodeか[Importmap for Rails](https://github.com/rails/importmap-rails))が必要なようだ。ここではImportmap for Railsを試す。
+[WebAuthn Railsが要求する](https://github.com/cedarcode/webauthn-rails#requirements)、[Stimulus for Rails](https://github.com/hotwired/stimulus-rails)をインストールする。このgemが動作するには、アプリケーションでJavaScriptが動作する環境(nodeか[Importmap for Rails](https://github.com/rails/importmap-rails))が必要なようだ。ここではImportmap for Railsを試す。
 
 ```shell
 $ bundle add importmap-rails
