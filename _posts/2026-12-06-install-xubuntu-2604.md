@@ -62,7 +62,9 @@ BIOS画面からリブートして、DelキーでBIOSにアクセスし、F8キ�
 デスクトップが表示されたら、右上のネットワークのアイコンから、Available networks - 家のネットワークのSSIDを選択し、WiFiのパスワードを入力したところ、インターネットに接続できました。WiFiアダプタはPCIバスに接続してあるもので、インストーラの`lspci`コマンドで`Network controller: Qualcomm Atheros AR93xx Wireless Network Adapter (rev 01)`と認識されていました。
 
 ## インストール
-インストーラのデスクトップのInstall Xubuntu 26.04.1 LTSアイコンをダブルクリックして下記のように進めました。ハードディスクの時代には`/home`を別のパーティションにして使い回していたのですが、SSDは寿命もありそうなのでコピーしていくことにします。
+インストーラのデスクトップのInstall Xubuntu 26.04.1 LTSアイコンをダブルクリックして下記のように進めました。デスクトップもGUIもディスプレイ本来のピクセル数で表示され、USB接続のマウス(トラックボール)も使えるの、すごいよねえ。
+
+ハードディスクの時代には`/home`を別のパーティションにして使い回していたのですが、SSDは寿命もありそうなのでコピーしていくことにします。
 
 - Choose your language: English
 - Keyboard layout: English (US)
