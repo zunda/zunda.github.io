@@ -47,7 +47,7 @@ xubuntu-26.04.1-desktop-amd64.iso: OK
 
 ブートメニューは下記のようになっていました。
 
-| 準備 | 内容 | 備考 |
+| 順位 | 内容 | 備考 |
 |--:|---|---|
 | 1 | Ubuntu (Samsung SSD 970 EVO Plus 250GB) | これまで利用していたM.2 |
 | 2 | Samsung SSD 970 EVO Plus 250GB | UEFIパーティションかな？ |
@@ -95,4 +95,16 @@ BIOS画面からリブートして、DelキーでBIOSにアクセスし、F8キ�
 - Select your timezone: Pacific/Honolulu
 = Install
 
-インストールが始まりました。
+インストールが始まり、20分弱で再起動を促されました。USBドライブを取り外してEnterキーを押し、再起動してもらいました。BIOSのブート順は変化していないので、Xubuntu 24.04が起動しました。
+
+### 起動順の設定
+もう一度再起動し、DelキーでBIOSのメニューを得て、Advanced Menu - Bootから下記のようにしました。
+
+| 順位 | 内容 |
+|--:|---|
+| 1 | Ubuntu (SATA6G_5: Samsung SSD 870 EVO 500GB) |
+| 2 | Ubuntu (Samsung SSD 970 EVO Plus 250GB) |
+| 3 | Samsung SSD 970 EVO Plus 250GB |
+| 3 | SATA6G_3: ASUS DRW-24B!ST |
+
+変更が終わったら、EzMode - Save & Exitしました。You have not made any changes to BISO settingsという警告が気になりますが、次の再起動では期待通りUbuntu 26.04のログイン画面になりました。
