@@ -60,3 +60,37 @@ xubuntu-26.04.1-desktop-amd64.iso: OK
 BIOS画面からリブートして、DelキーでBIOSにアクセスし、F8キーでUEFI: USB, Partition 2を選択し、Try or Install Xubuntuを選択して、何分間か起動を待ちました。
 
 デスクトップが表示されたら、右上のネットワークのアイコンから、Available networks - 家のネットワークのSSIDを選択し、WiFiのパスワードを入力したところ、インターネットに接続できました。WiFiアダプタはPCIバスに接続してあるもので、インストーラの`lspci`コマンドで`Network controller: Qualcomm Atheros AR93xx Wireless Network Adapter (rev 01)`と認識されていました。
+
+## インストール
+インストーラのデスクトップのInstall Xubuntu 26.04.1 LTSアイコンをダブルクリックして下記のように進めました。ハードディスクの時代には`/home`を別のパーティションにして使い回していたのですが、SSDは寿命もありそうなのでコピーしていくことにします。
+
+- Choose your language: English
+- Keyboard layout: English (US)
+- Connect to the internet: さきほど接続したSSID
+- Update available: An update is available for the install: Update now (初めて見た)
+- Update ready: Please close the install and relaunch the to continue (ほうほう、インストーラを再起動して進めます)
+- How would ou like to install Xubuntu?
+  - Interactive installation: これ
+  - Automated with autoinstall file
+  - Automated with Landscape
+- What apps would you like to install to start with?
+  - Xubuntu Minimal
+  - Xubuntu Desktop: これ
+- Install recommended proprietary software? (ノンフリーのものね、堕落しているので両方有効にしてしまいます)
+  - Install third-party software for graphcis and Wi-Fi hardware
+  - Downalod and install support for additional media formats
+- How do you want to install Xubuntu? (インストール先の選択)
+  - Manual
+- Manual partitioning
+  - 選択しとして表示された下記のうち、
+    - sda (123.06 GB): たぶんインストーラのUSBドライブ
+    - sdb (500.11 GB): 今回のインストール先
+    - mvme0n1 (250.06 GB): 先代のM.2 SSD
+  - Device fo rboot loader installation: sdbを選択すると、sdb1としてFAT32 1.13GBの/boot/efiが追加され、
+    - Free spaceを選択し、+ボタンを押し、残り全部をExt4にしてMount pointを/にして、
+    - Nextボタンを押し、
+- Create your account: sudo用のアカウントをつくり、計算機名としてFQDNを指定して、
+- Select your timezone: Pacific/Honolulu
+= Install
+
+インストールが始まりました。
