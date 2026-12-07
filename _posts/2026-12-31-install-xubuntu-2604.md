@@ -1,7 +1,7 @@
 ---
 layout: post
 title:  "新しいSSDにXubuntu 26.04 LTSをインストールする"
-date:   2026-12-06 00:00:00 -1000
+date:   2026-12-31 00:00:00 -1000
 categories: xubuntu
 ---
 
