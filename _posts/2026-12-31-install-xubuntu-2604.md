@@ -163,29 +163,41 @@ $ sudo portmap /etc/posrfix/sasl/…
 $ sudo mv /etc/postfix/main.cf{,.orig}
 $ sudo cp /etc/postfix/main.cf{.orig,}
 $ sudo vi /etc/postfix/main.cf
-$ diff -u /etc/postfix/main.cf{.orig,}
---- /etc/postfix/main.cf.orig	2026-12-06 20:00:37.381813177 -1000
-+++ /etc/postfix/main.cf	2026-12-06 20:09:33.547811122 -1000
-@@ -63,7 +63,11 @@
- #relayhost = [gateway.example.com]
- #relayhost = [ip.add.re.ss]:port
+```
+
+編集内容は下記のようになりました。
+
+```diff
+--- /etc/postfix/main.cf.orig	2026-12-06 20:21:06.498072612 -1000
++++ /etc/postfix/main.cf	2026-12-06 20:52:12.103938542 -1000
+@@ -10,6 +10,9 @@
+ #myorigin = $mydomain
+ myorigin = /etc/mailname
+
++# appending .domain is the MUA's job.
++append_dot_mydomain = no
++
+ # Text that follows the 220 code in the SMTP server's greeting banner.
+ # You MUST specify $myhostname at the start due to an RFC requirement.
+ smtpd_banner = $myhostname ESMTP $mail_name (Ubuntu)
+@@ -63,7 +66,11 @@
+ #relayhost = [gateway.example.com] #relayhost = [ip.add.re.ss]:port
  #relayhost = uucphost
 -relayhost =
 +relayhost = [smtp.gmail.com]:587
 +smtp_sasl_auth_enable = yes
-+smtp_sasl_password_maps = hash:/etc/postfix/sasl/コピーしてきたファイル
++smtp_sasl_password_maps = hash:/etc/postfix/sasl/上でコピーしたファイル
 +smtp_sasl_security_options = noanonymous
 +smtp_use_tls = yes
 
  # Where to look for Cyrus SASL configuration files.  Upstream default is unset
  # (use compiled-in SASL library default), Debian Policy says it should be
-@@ -85,4 +89,4 @@
+@@ -85,4 +92,4 @@
  smtp_tls_session_cache_database = btree:${data_directory}/smtp_scache
  smtpd_relay_restrictions = permit_mynetworks permit_sasl_authenticated defer_unauth_destination
- myhostname = misoan.zunda.ninja
+ myhostname = 先に設定したFQDN
 -inet_interfaces = all
 +inet_interfaces = localhost
-$ sudo service postfix restart
 ```
 
 テストのメールを送ってみます。
@@ -194,7 +206,7 @@ $ sudo service postfix restart
 $ echo This is a test | mail -s Test 自分のメールアドレス
 ```
 
-`/var/log/mail.log`では`status=sent`になっているけれども、Gmailには届いていないようだ。TODO
+`/etc/postfix/main.cf`に`append_dot_mydomain = no`を追加してFromヘッダをFQDNではなくしないと、`/var/log/mail.log`で`status=sent`になっても、Gmailはメールを配達してくれないようだ。
 
 #### sudoの記録
 ```shell
