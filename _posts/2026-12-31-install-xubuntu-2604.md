@@ -5,7 +5,7 @@ date:   2026-12-31 00:00:00 -1000
 categories: xubuntu
 ---
 
-新しいSSDが届いたので新しいXubuntuをインストールします。
+新しいSSDが届いたので新しいXubuntuをインストールします。[前回のメモ](https://zenn.dev/zunda/scraps/ef907395fb14f8)も参照しつつ進めます。
 
 ## 現状
 手元のデスクトップでXubuntu 24.04.5 LTSが走っています。ルートファイルシステムがM.2のSSDに格納されています。
@@ -38,7 +38,7 @@ xubuntu-26.04.1-desktop-amd64.iso: OK
 ## ハードウェアの準備
 インストール対象のデスクトップ計算機の筐体を開けて、到着したSSDを2.5インチベイに取り付け、電源とSATAケーブルをつなぎました。
 
-常用しているKeyboard.io AtreusではBIOSの操作がままならないので、HHKBをつなぎ、電源を入れます。マザーボードはASUSなので、電源を入れてDelキー(F2でもよい)を押してBIOSの操作画面を呼び出しました。下記のようなハードウェアが認識されていました。
+常用しているKeyboard.io AtreusではBIOSの操作がままならないので、HHKBをつなぎ、電源を入れます。マザーボードはASUSなので、電源を入れてDelキー(F2でもよい)を押してBIOSの操作画面を呼び出しました。上記で作成したUSBドライブもUSBーCポートに挿入してあります。下記のようなハードウェアが認識されていました。
 
 | ポート | 内容 |
 |---|---|
@@ -107,11 +107,9 @@ BIOS画面からリブートして、DelキーでBIOSにアクセスし、F8キ�
 | 3 | Samsung SSD 970 EVO Plus 250GB |
 | 3 | SATA6G_3: ASUS DRW-24B!ST |
 
-変更が終わったら、EzMode - Save & Exitしました。You have not made any changes to BISO settingsという警告が気になりますが、次の再起動では期待通りUbuntu 26.04のログイン画面になりました。
+変更が終わったら、EzMode - Save & Exitしました。You have not made any changes to BISO settingsという警告が気になりますが、次の再起動では期待通りXubuntu 26.04のログイン画面になりました。
 
 ## システムの設定
-[前回のメモ](https://zenn.dev/zunda/scraps/ef907395fb14f8)も参照しつつ進めて行きます。
-
 管理用アカウントでGUIからログインし、Applications Menu(ねずみのマーク)からSettings-Users and Groups、常用ユーザーを作成しました。ノーティフィケーションから促されて、パッケージの更新もしました。
 
 デフォルトのバックグラウンドは水平線の位置が自然ではない感じがしてしまうので先代のSSDを下記でマウントしてコピーしてきたものを、デスクトップで右クリック - Desktop Settings...でBackgroundタブから選択しました。ログアウト後のログイン画面でも同じバックグラウンドが表示されるようです。
@@ -149,12 +147,10 @@ $ sudo update-alternatives --set editor /usr/bin/vim.nox
 ```
 
 #### Postfixの設定
-Internet Site。
-
-先代のSSDの`/etc/postfix/sasl`以下から認証情報をコピーしてきて、下記を実行しました。`ファイル名.db`ができました。
+上記のインストール時にInternet Siteを選択しました。先代のSSDの`/etc/postfix/sasl`以下から認証情報をコピーしてきて、下記を実行しました。`ファイル名.db`ができました。
 
 ```shell
-$ sudo portmap /etc/posrfix/sasl/…
+$ sudo portmap /etc/posrfix/sasl/ファイル名
 ```
 
 `main.cf`の編集をしました。
@@ -206,22 +202,7 @@ $ sudo vi /etc/postfix/main.cf
 $ echo This is a test | mail -s Test 自分のメールアドレス
 ```
 
-`/etc/postfix/main.cf`に`append_dot_mydomain = no`を追加してFromヘッダをFQDNではなくしないと、`/var/log/mail.log`で`status=sent`になっても、Gmailはメールを配達してくれないようだ。
+`/etc/postfix/main.cf`に`append_dot_mydomain = no`を追加してfromヘッダのホスト部をFQDNではなくしないと、`/var/log/mail.log`で`status=sent`になっても、Gmailはメールを配達してくれないようです。Fromヘッダのホスト部がFQDNではない場合は、代わりにSMTPサーバへの接続の認証に使ったトークンの持ち主のGmailアドレスが使われるようにみえました。
 
 #### sudoの記録
-```shell
-$ sudo visudo
-```
-
-```
-Defaults        mail_badpass
-```
-
-から
-
-```
-Defaults        mail_always
-```
-
-にしようとしたら、「unknown setting」となった。TODO
-
+これまでは`sudo`が利用された時にメールを送るようにしていたのですが、[Ubuntu 25.10から採用された](https://discourse.ubuntu.com/t/adopting-sudo-rs-by-default-in-ubuntu-25-10/60583)sudo-rsでは[メールの送信はサポートしていない](https://github.com/trifectatechfoundation/sudo-rs/blob/main/FAQ.md#is-there-a-reason-to-not-switch-to-sudo-rs)ようです。まあいいか。
