@@ -108,3 +108,30 @@ BIOS画面からリブートして、DelキーでBIOSにアクセスし、F8キ�
 | 3 | SATA6G_3: ASUS DRW-24B!ST |
 
 変更が終わったら、EzMode - Save & Exitしました。You have not made any changes to BISO settingsという警告が気になりますが、次の再起動では期待通りUbuntu 26.04のログイン画面になりました。
+
+## システムの設定
+管理用アカウントでGUIからログインし、Applications Menu(ねずみのマーク)からSettings-Users and Groups、常用ユーザーを作成しました。ノーティフィケーションから促されて、パッケージの更新もしました。
+
+デフォルトのバックグラウンドは水平線の位置が自然ではない感じがしてしまうので先代のSSDを下記でマウントしてコピーしてきたものを、デスクトップで右クリック - Desktop Settings...でBackgroundタブから選択しました。ログアウト後のログイン画面でも同じバックグラウンドが表示されるようです。
+
+### 先代のSSDのマウント
+端末で
+
+```shell
+$ sudo mkdir /mnt/old
+$ sudo vi /etc/fstab
+```
+
+して、
+
+```
+/dev/nvme0n1p2 /mnt/old ext4 ro,noauto
+```
+
+を追記して、
+
+```shell
+$ sudo mount /mnt/old
+```
+
+しました。
