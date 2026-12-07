@@ -110,9 +110,11 @@ BIOS画面からリブートして、DelキーでBIOSにアクセスし、F8キ�
 変更が終わったら、EzMode - Save & Exitしました。You have not made any changes to BISO settingsという警告が気になりますが、次の再起動では期待通りXubuntu 26.04のログイン画面になりました。
 
 ## システムの設定
-管理用アカウントでGUIからログインし、Applications Menu(ねずみのマーク)からSettings-Users and Groups、常用ユーザーを作成しました。ノーティフィケーションから促されて、パッケージの更新もしました。
+管理用アカウントでGUIからログインし、Applications Menu(ねずみのマーク)からSettings-Users and Groups、常用アカウントを作成しました。ノーティフィケーションから促されて、パッケージの更新もしました。
 
 デフォルトのバックグラウンドは水平線の位置が自然ではない感じがしてしまうので先代のSSDを下記でマウントしてコピーしてきたものを、デスクトップで右クリック - Desktop Settings...でBackgroundタブから選択しました。ログアウト後のログイン画面でも同じバックグラウンドが表示されるようです。
+
+別のディレクトリに含まれる背景を選ぶときには、Folder:ドロップダウンから(ファイルではなく)ディレクトリを選択し、その後に、Wallpaper for my deskyopに表示された画像から気に入ったものを選びます。
 
 ### 先代のSSDのマウント
 端末で
@@ -204,5 +206,104 @@ $ echo This is a test | mail -s Test 自分のメールアドレス
 
 `/etc/postfix/main.cf`に`append_dot_mydomain = no`を追加してfromヘッダのホスト部をFQDNではなくしないと、`/var/log/mail.log`で`status=sent`になっても、Gmailはメールを配達してくれないようです。Fromヘッダのホスト部がFQDNではない場合は、代わりにSMTPサーバへの接続の認証に使ったトークンの持ち主のGmailアドレスが使われるようにみえました。
 
+rootへのメールを転送する。
+
+```shell
+$ sudo mv /etc/aliases{,.orig}
+$ sudo cp /etc/aliases{.orig,}
+$ sudo vi /etc/aliases
+```
+
+して、`/etc/aliases`に下記の行を追加しました。
+
+```
+root: 管理用アカウント
+```
+
+設定を反映して、管理用アカウントへのメールを更に自分のメールアドレスに転送します。
+
+```shell
+$ sudo newaliases
+$ vi ~/.forward
+```
+
+
 #### sudoの記録
 これまでは`sudo`が利用された時にメールを送るようにしていたのですが、[Ubuntu 25.10から採用された](https://discourse.ubuntu.com/t/adopting-sudo-rs-by-default-in-ubuntu-25-10/60583)sudo-rsでは[メールの送信はサポートしていない](https://github.com/trifectatechfoundation/sudo-rs/blob/main/FAQ.md#is-there-a-reason-to-not-switch-to-sudo-rs)ようです。まあいいか。
+
+## 常用環境の設定
+上記で作成した常用アカウントとしてGUIからログインします。
+
+### 鍵
+先代のSSDから`~/.gnupg`をコピーしてきました。 偶然ユーザーIDが同じになっているようでありがたい。
+
+```shell
+$ rsync -av /mnt/old/home/zunda/.gnupg .gnupg
+```
+
+SSH鍵はこのご時世なので新しく生成します。rsa3072の鍵ができました。
+
+```shell
+$ ssh-keygen -t rsa
+```
+
+SSH先には先代の鍵でログインして`~/.ssh/authorized_keys`を書き換えていきます。
+
+```shell
+$ ssh -i /mnt/old/home/zunda/.ssh/id_rsa ログイン先
+$ vi ~/.ssh/authorized_keys
+```
+
+`-i`オプション無しでログインできたらおっけー。
+
+```shell
+$ ssh ログイン先
+```
+
+ssh-agentが動いていない。[Ask Ubuntuへの回答](https://askubuntu.com/a/1566646)に従って有効化してみます。
+
+```shell
+$ systemctl --user enable --now gcr-ssh-agent.socket
+Created symlink '/home/zunda/.config/systemd/user/sockets.target.wants/gcr-ssh-agent.socket' → '/usr/lib/systemd/user/gcr-ssh-agent.socket'.
+$ echo 'export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR}/gcr/ssh"' >> ~/.xprofile
+```
+
+ログアウトしてログインしなおしました。
+
+### 日本語入力
+ibus-skkを試してみます。管理用アカウントで下記を実行して、
+
+```shell
+$ sudo apt install ibus-skk
+$ sudo vi /usr/share/ibus/component/skk.xml
+```
+
+[ibus-skkを英語キーボードで使えるようにする - メモ程度な日記](https://akaneko85r.hatenablog.com/entry/2015/02/15/174847)に従って、
+
+```xml
+<layout>ja</layout>
+```
+
+を
+
+```xml
+<layout>us</layout>
+```
+
+にしました。
+
+GUIからログインし、メニューパネルのキーボードのアイコンを右クリック - Preferences - IBus Preferencesから、
+
+- Input Methodタブ - Add - Japanese - SKK
+- Generalタブ - Next input method - … - Control-space
+
+と設定すると、端末エミューレタとFirefoxで日本語を入力できるようになりました。
+
+### ホームディレクトリのコピー
+奮発してこれまでよりも大容量のSSDを買ったので、先代のSSDからまるまるコピーします。とはいえ、まるまるといっても手で書いたものは`~/c/`以下にあるな。
+
+```shell
+$ rsync -a /mnt/old/home/zunda/c/ ~/c
+```
+
+OSが代わったのでレポジトリに依っては`bundle install`が必要なのかもしれません。必要に応じて実行していきます。
