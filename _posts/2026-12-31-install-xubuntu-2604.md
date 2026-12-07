@@ -1,11 +1,11 @@
 ---
 layout: post
 title:  "新しいSSDにXubuntu 26.04 LTSをインストールする"
-date:   2026-12-31 00:00:00 -1000
+date:   2026-12-07 13:00:00 -1000
 categories: xubuntu
 ---
 
-新しいSSDが届いたので新しいXubuntuをインストールします。[前回のメモ](https://zenn.dev/zunda/scraps/ef907395fb14f8)も参照しつつ進めます。
+新しいSSDが届いたので新しいXubuntuをインストールします。[前回のメモ](https://zenn.dev/zunda/scraps/ef907395fb14f8)も参照しつつ進めました。SSDが到着してから半日の作業を3回ほどこなして、実用し始めることができました。
 
 ## 現状
 手元のデスクトップでXubuntu 24.04.5 LTSが走っています。ルートファイルシステムがM.2のSSDに格納されています。
@@ -299,6 +299,17 @@ GUIからログインし、メニューパネルのキーボードのアイコ�
 
 と設定すると、端末エミューレタとFirefoxで日本語を入力できるようになりました。
 
+### デスクトップの設定
+ねずみマーク-Settings-DesktopからBackgroundタブで背景を好みのものに。File/Launcher IconsタブからHomeとTrashをアンチェック。
+
+ねずみマーク-Settings-Window ManagerからFocusタブ、Focus follows mouseを選択、DelayをShort、Raise window when clicking inside application windowをアンチェック、Advancedタブ、Window snappingのTo other windowsをチェック。Styleタブ、Numix。
+
+ねずみマーク-Settings-Panerl、Panel 1のロックをはずし下に移動しロック。
+
+ねずみマーク-Settings-Window Manager TweakesからAccessibilityタブ、Automatically tile windows when moving toward the screen edgeをアンチェック。
+
+ねずみマーク-Settings-Xfce Screen SaverからScreensaverタブでRegard the computer as idle after 30 minutesに、Lock ScreenタブでLock the screen after the screensaver is active for 5 minutesに。
+
 ### ホームディレクトリのコピー
 奮発してこれまでよりも大容量のSSDを買ったので、先代のSSDからまるまるコピーします。とはいえ、まるまるといっても手で書いたものは`~/c/`以下にあるな。
 
@@ -307,3 +318,107 @@ $ rsync -a /mnt/old/home/zunda/c/ ~/c
 ```
 
 OSが代わったのでレポジトリに依っては`bundle install`が必要なのかもしれません。必要に応じて実行していきます。
+
+### クリップボードをviで編集する
+管理用アカウントで必要なコマンドをインストールします。
+
+```shell
+$ sudo apt install xsel
+```
+
+https://gist.github.com/zunda/0bd332688300339c3edd をcloneして、ねずみアイコン-Settings-KeyboardからApplication Shortcutsタブで下記を登録します。スクリプトへのパスは絶対パスで指定します。
+
+```
+exo-open --launch TerminalEmulator …/bin/scratch.sh
+```
+
+### 開発環境の構築
+管理用アカウントでインストールします。
+
+```shell
+$ sudo apt install build-essential rbenv git
+```
+
+常用アカウントの`~/.bashrc`の最後に下記を追記しました。
+
+```shell
+# personal preferences
+alias rm='rm -i'
+alias cp='cp -i'
+alias mv='mv -i'
+
+case "$TERM" in
+xterm*|rxvt*)
+    if type __git_ps1 >/dev/null 2>&1; then
+        GIT_PS1_SHOWDIRTYSTATE=true
+        GIT_PS1_SHOWUPSTREAM="auto"
+        PS1="${PS1/\\$ /}\$(__git_ps1)\$ "
+    fi
+    PS1=${PS1/\$ /\\n$ }
+    ;;
+*)
+    ;;
+esac
+
+eval "$(rbenv init -)"
+export PATH=$HOME/c/bin:${PATH}
+```
+
+[ruby-build](https://github.com/rbenv/ruby-build)をインストールします。
+
+```shell
+$ git clone https://github.com/rbenv/ruby-build.git "$(rbenv root)"/plugins/ruby-build
+```
+
+`~/.vimrc`に下記を書いて、viがマウスに反応してしまうのを抑止しました。その他コードなどを書く時に手に馴染むようにしておきます。
+
+```vim
+set mouse=
+set ts=2
+set sw=2
+set ai
+set et
+autocmd FileType make set noet sw=8 ts=8
+autocmd FileType rust set sw=4 ts=4
+autocmd FileType go set noet
+```
+
+Gitを設定しておきます。
+
+```shell
+$ git config --global user.name zunda
+$ git config --global user.email zundan@gmail.com
+$ git config --global commit.gpgsign true
+```
+
+### KeyBase
+[The App - Install Linux | Keybase Docs](https://keybase.io/docs/the_app/install_linux)に従ってインストールします。管理用アカウントで、
+
+```
+$ curl --remote-name https://prerelease.keybase.io/keybase_amd64.deb
+$ sudo apt install ./keybase_amd64.deb
+```
+
+常用アカウントで、
+
+```
+$ run_keybase
+```
+
+し、Log inから画面の指示に従って、電話のKeybaseアプリでQRコードを読みました。自動起動してもらう必要はないので、ねずみマーク-Settings-Sessions and Startup-Application AutostartタブでKeybaseのチェックを外しておきます。
+
+### フォント
+[Bizin Gothic](https://github.com/yuru7/bizin-gothic)を試してみます。[v0.0.4](https://github.com/yuru7/bizin-gothic/releases/tag/v0.0.4)からBizinGothic_v0.0.4.zipをダウンロードして、[How do I install fonts? - Ask Ubuntuへの回答](https://askubuntu.com/a/3706)に従って、常用アカウントで、
+
+```
+$ mkdir .local/share/fonts
+$ cd .local/share/fonts
+$ unzip ~/Downloads/BizinGothic_v0.0.4.zip 
+Archive:  /home/zunda/Downloads/BizinGothic_v0.0.4.zip
+   creating: BizinGothic_v0.0.4/
+  inflating: BizinGothic_v0.0.4/BizinGothic-Bold.ttf  
+  inflating: BizinGothic_v0.0.4/BizinGothic-Regular.ttf  
+$ fc-cache -f -v
+```
+
+して一旦ログアウトし、端末のEdit-Preferences...のApperanceタブからBizin Gothic Regular 11を選びました。目が涼しくなった。
