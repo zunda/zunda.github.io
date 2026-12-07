@@ -110,6 +110,8 @@ BIOS画面からリブートして、DelキーでBIOSにアクセスし、F8キ�
 変更が終わったら、EzMode - Save & Exitしました。You have not made any changes to BISO settingsという警告が気になりますが、次の再起動では期待通りUbuntu 26.04のログイン画面になりました。
 
 ## システムの設定
+[前回のメモ](https://zenn.dev/zunda/scraps/ef907395fb14f8)も参照しつつ進めて行きます。
+
 管理用アカウントでGUIからログインし、Applications Menu(ねずみのマーク)からSettings-Users and Groups、常用ユーザーを作成しました。ノーティフィケーションから促されて、パッケージの更新もしました。
 
 デフォルトのバックグラウンドは水平線の位置が自然ではない感じがしてしまうので先代のSSDを下記でマウントしてコピーしてきたものを、デスクトップで右クリック - Desktop Settings...でBackgroundタブから選択しました。ログアウト後のログイン画面でも同じバックグラウンドが表示されるようです。
@@ -135,3 +137,79 @@ $ sudo mount /mnt/old
 ```
 
 しました。
+
+### 追加のパッケージのインストールと設定
+```shell
+$ sudo apt install openssh-server postfix mailutils curl vim-nox logwatch
+```
+
+#### デフォルトのエディタの設定
+```shell
+$ sudo update-alternatives --set editor /usr/bin/vim.nox
+```
+
+#### Postfixの設定
+Internet Site。
+
+先代のSSDの`/etc/postfix/sasl`以下から認証情報をコピーしてきて、下記を実行しました。`ファイル名.db`ができました。
+
+```shell
+$ sudo portmap /etc/posrfix/sasl/…
+```
+
+`main.cf`の編集をしました。
+
+```shell
+$ sudo mv /etc/postfix/main.cf{,.orig}
+$ sudo cp /etc/postfix/main.cf{.orig,}
+$ sudo vi /etc/postfix/main.cf
+$ diff -u /etc/postfix/main.cf{.orig,}
+--- /etc/postfix/main.cf.orig	2026-12-06 20:00:37.381813177 -1000
++++ /etc/postfix/main.cf	2026-12-06 20:09:33.547811122 -1000
+@@ -63,7 +63,11 @@
+ #relayhost = [gateway.example.com]
+ #relayhost = [ip.add.re.ss]:port
+ #relayhost = uucphost
+-relayhost =
++relayhost = [smtp.gmail.com]:587
++smtp_sasl_auth_enable = yes
++smtp_sasl_password_maps = hash:/etc/postfix/sasl/コピーしてきたファイル
++smtp_sasl_security_options = noanonymous
++smtp_use_tls = yes
+
+ # Where to look for Cyrus SASL configuration files.  Upstream default is unset
+ # (use compiled-in SASL library default), Debian Policy says it should be
+@@ -85,4 +89,4 @@
+ smtp_tls_session_cache_database = btree:${data_directory}/smtp_scache
+ smtpd_relay_restrictions = permit_mynetworks permit_sasl_authenticated defer_unauth_destination
+ myhostname = misoan.zunda.ninja
+-inet_interfaces = all
++inet_interfaces = localhost
+$ sudo service postfix restart
+```
+
+テストのメールを送ってみます。
+
+```shell
+$ echo This is a test | mail -s Test 自分のメールアドレス
+```
+
+`/var/log/mail.log`では`status=sent`になっているけれども、Gmailには届いていないようだ。TODO
+
+#### sudoの記録
+```shell
+$ sudo visudo
+```
+
+```
+Defaults        mail_badpass
+```
+
+から
+
+```
+Defaults        mail_always
+```
+
+にしようとしたら、「unknown setting」となった。TODO
+
