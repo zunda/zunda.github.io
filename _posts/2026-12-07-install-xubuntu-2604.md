@@ -2,7 +2,7 @@
 layout: post
 title:  "新しいSSDにXubuntu 26.04 LTSをインストールする"
 date:   2026-12-07 13:00:00 -1000
-last_modified_at: 2026-12-07 14:45:00 -1000
+last_modified_at: 2026-12-08 09:25:00 -1000
 categories: xubuntu
 ---
 
@@ -427,7 +427,7 @@ $ sudo -u postgres psql
 > create role zunda with createdb login;
 ```
 
-### KeyBase
+### Keybase
 [The App - Install Linux | Keybase Docs](https://keybase.io/docs/the_app/install_linux)に従ってインストールします。管理用アカウントで、
 
 ```
@@ -441,7 +441,30 @@ $ sudo apt install ./keybase_amd64.deb
 $ run_keybase
 ```
 
-し、Log inから画面の指示に従って、電話のKeybaseアプリでQRコードを読みました。自動起動してもらう必要はないので、ねずみマーク-Settings-Sessions and Startup-Application AutostartタブでKeybaseのチェックを外しておきます。
+し、Log inから画面の指示に従って、電話のKeybaseアプリでQRコードを読みました。
+
+自動起動してもらう必要はないので、ねずみマーク-Settings-Sessions and Startup-Application AutostartタブでKeybaseのチェックを外しておきました。これだけではログイン時にKeybaseの起動が失敗したとダイアログが表示されてしまうので、さらに、 [Keybaseによるドキュメント](https://book.keybase.io/docs/linux#autostart)に従って、
+
+```shell
+$ keybase ctl autostart --disable
+```
+
+しました。`.config/autostart/keybase_autostart.desktop`の内容:
+
+```
+[Desktop Entry]
+Name=Keybase
+Comment=Keybase Filesystem Service and GUI
+Type=Application
+Exec=env KEYBASE_AUTOSTART=1 run_keybase
+Hidden=true
+```
+
+に、下記の行が追加されました。
+
+```
+X-GNOME-Autostart-enabled=false
+```
 
 ### フォント
 [Bizin Gothic](https://github.com/yuru7/bizin-gothic)を試してみます。[v0.0.4](https://github.com/yuru7/bizin-gothic/releases/tag/v0.0.4)からBizinGothic_v0.0.4.zipをダウンロードして、[How do I install fonts? - Ask Ubuntuへの回答](https://askubuntu.com/a/3706)に従って、常用アカウントで、
