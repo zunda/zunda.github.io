@@ -2,7 +2,7 @@
 layout: post
 title:  "新しいSSDにXubuntu 26.04 LTSをインストールする"
 date:   2026-12-07 13:00:00 -1000
-last_modified_at: 2026-12-08 09:25:00 -1000
+last_modified_at: 2026-12-08 10:25:00 -1000
 categories: xubuntu
 ---
 
@@ -310,6 +310,8 @@ GUIからログインし、メニューパネルのキーボードのアイコ�
 ねずみマーク-Settings-Panerl、Panel 1のロックをはずし下に移動しロック。
 
 ねずみマーク-Settings-Window Manager TweakesからAccessibilityタブ、Automatically tile windows when moving toward the screen edgeをアンチェック。
+
+ねずみマーク-Settings-Window Manager TweakesからPlacementタブ、Minimum size of windows to trigger smart placementを最小に。
 
 ねずみマーク-Settings-Xfce Screen SaverからScreensaverタブでRegard the computer as idle after 30 minutesに、Lock ScreenタブでLock the screen after the screensaver is active for 5 minutesに。
 
