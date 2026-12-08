@@ -2,10 +2,13 @@
 layout: post
 title:  "新しいSSDにXubuntu 26.04 LTSをインストールする"
 date:   2026-12-07 13:00:00 -1000
+last_modified_at: 2026-12-07 14:45:00 -1000
 categories: xubuntu
 ---
 
 新しいSSDが届いたので新しいXubuntuをインストールします。[前回のメモ](https://zenn.dev/zunda/scraps/ef907395fb14f8)も参照しつつ進めました。SSDが到着してから半日の作業を3回ほどこなして、実用し始めることができました。
+
+こまでは何か問題があって(もう忘れてる)電源を切っていたのだけど、Xubuntu 26.04にしてから初の昼ごはんのあとにはサスペンドから期待どおり復帰してくれました。ありがたいことです。
 
 ## 現状
 手元のデスクトップでXubuntu 24.04.5 LTSが走っています。ルートファイルシステムがM.2のSSDに格納されています。
@@ -110,7 +113,7 @@ BIOS画面からリブートして、DelキーでBIOSにアクセスし、F8キ�
 変更が終わったら、EzMode - Save & Exitしました。You have not made any changes to BISO settingsという警告が気になりますが、次の再起動では期待通りXubuntu 26.04のログイン画面になりました。
 
 ## システムの設定
-管理用アカウントでGUIからログインし、Applications Menu(ねずみのマーク)からSettings-Users and Groups、常用アカウントを作成しました。ノーティフィケーションから促されて、パッケージの更新もしました。
+管理用アカウントでGUIからログインし、Applications Menu(ねずみのマーク)からSettings-Users and Groups、常用アカウント(`zunda`)を作成しました。ノーティフィケーションから促されて、パッケージの更新もしました。
 
 デフォルトのバックグラウンドは水平線の位置が自然ではない感じがしてしまうので先代のSSDを下記でマウントしてコピーしてきたものを、デスクトップで右クリック - Desktop Settings...でBackgroundタブから選択しました。ログアウト後のログイン画面でも同じバックグラウンドが表示されるようです。
 
@@ -389,6 +392,39 @@ Gitを設定しておきます。
 $ git config --global user.name zunda
 $ git config --global user.email zundan@gmail.com
 $ git config --global commit.gpgsign true
+```
+
+#### Heroku CLI
+[The Heroku CLI](https://devcenter.heroku.com/articles/heroku-cli)に従ってインストールスクリプトを利用してインストールします。
+
+```shell
+$ curl -o heroku-install-ubuntu.sh https://cli-assets.heroku.com/install-ubuntu.sh
+```
+
+スクリプトの内容を確認して、
+
+```shell
+$ sudo sh heroku-install-ubuntu.sh
+```
+
+#### Mastodonに触る
+Mastodonに触るため、[Mastodonによるドキュメント](https://docs.joinmastodon.org/admin/install/#system-packages)に従って、追加のパッケージをインストールします。手元で確実に不要なものは割愛しました。
+
+```shell
+$ sudo apt install -y \
+  imagemagick ffmpeg libvips-tools libpq-dev libxslt1-dev git \
+  protobuf-compiler pkg-config autoconf bison build-essential \
+  libssl-dev libyaml-dev libreadline-dev zlib1g-dev libffi-dev \
+  libgdbm-dev nodejs redis-server postgresql \
+  libidn-dev libicu-dev
+$ sudo corepack enable
+```
+
+PostgreSQLにロールを用意します。
+
+```
+$ sudo -u postgres psql
+> create role zunda with createdb login;
 ```
 
 ### KeyBase
