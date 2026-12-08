@@ -2,7 +2,7 @@
 layout: post
 title:  "新しいSSDにXubuntu 26.04 LTSをインストールする"
 date:   2026-12-07 13:00:00 -1000
-last_modified_at: 2026-12-08 10:25:00 -1000
+last_modified_at: 2026-12-08 10:30:00 -1000
 categories: xubuntu
 ---
 
@@ -482,4 +482,4 @@ Archive:  /home/zunda/Downloads/BizinGothic_v0.0.4.zip
 $ fc-cache -f -v
 ```
 
-して一旦ログアウトし、端末のEdit-Preferences...のApperanceタブからBizin Gothic Regular 11を選びました。目が涼しくなった。
+して一旦ログアウトし、端末のEdit-Preferences...のApperanceタブからBizin Gothic Regular 10を選びました。目が涼しくなった。
