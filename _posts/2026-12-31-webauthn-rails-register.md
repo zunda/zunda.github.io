@@ -10,3 +10,6 @@ categories: webauthn fidou2f fido2 rails
 この記事で作業を進めているコードを[zunda/try-webauthn-rails](https://github.com/zunda/try-webauthn-rails)で公開しています。Force pushが起きる可能性が高いです。
 
 本稿は作業の進捗に従って更新します。
+
+ログインすると現在のユーザーとセッションを確認できるようにしました:
+https://github.com/zunda/try-webauthn-rails/commit/454865dbd0e6f8cef51b2ce454c77a33393d87af
