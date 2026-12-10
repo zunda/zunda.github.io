@@ -12,4 +12,5 @@ categories: webauthn fidou2f fido2 rails
 本稿は作業の進捗に従って更新します。
 
 ログインすると現在のユーザーとセッションを確認できるようにしました:
-https://github.com/zunda/try-webauthn-rails/commit/454865dbd0e6f8cef51b2ce454c77a33393d87af
+- https://github.com/zunda/try-webauthn-rails/commit/454865dbd0e6f8cef51b2ce454c77a33393d87af
+- https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36
