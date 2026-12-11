@@ -2,7 +2,7 @@
 layout: post
 title:  "新しいSSDにXubuntu 26.04 LTSをインストールする"
 date:   2026-12-07 13:00:00 -1000
-last_modified_at: 2026-12-08 10:30:00 -1000
+last_modified_at: 2026-12-11 12:20:00 -1000
 categories: xubuntu
 ---
 
@@ -375,7 +375,8 @@ export PATH=$HOME/c/bin:${PATH}
 $ git clone https://github.com/rbenv/ruby-build.git "$(rbenv root)"/plugins/ruby-build
 ```
 
-`~/.vimrc`に下記を書いて、viがマウスに反応してしまうのを抑止しました。その他コードなどを書く時に手に馴染むようにしておきます。
+`~/.vimrc`に下記を書いて、viがマウスに反応してしまうのを抑止しました。その他コードなどを書く時に手に馴染むようにしておきます。下記でインストールしたBizin Gothic
+ではあいまい幅の文字は全角になっているようです。
 
 ```vim
 set mouse=
@@ -383,6 +384,7 @@ set ts=2
 set sw=2
 set ai
 set et
+set ambiwidth=double
 autocmd FileType make set noet sw=8 ts=8
 autocmd FileType rust set sw=4 ts=4
 autocmd FileType go set noet
@@ -483,3 +485,28 @@ $ fc-cache -f -v
 ```
 
 して一旦ログアウトし、端末のEdit-Preferences...のApperanceタブからBizin Gothic Regular 10を選びました。目が涼しくなった。
+
+### 電話のバックアップ
+先代で使っていた`jmtpfs`パッケージはXubuntu 26.04には提供されていないようです。代わりに`go-mtpfs`が使えるのかな？
+
+```shell
+$ sudo apt install go-mtpfs
+```
+
+バックアップスクリプトは下記のようにしました。マウントに失敗した場合には`rsync`コマンドがコピー元のディレクトリを見つけられないことで同期を止めてもらいます。
+
+```shell
+go-mtpfs ~/pixel &
+rsync -avz --delete \
+  ~/pixel/Internal\ shared\ storage/ \
+  バックアップ先ホスト:/backup1/Backup/pixel9a/sdcard/
+fusermount -u ~/pixel
+```
+
+マウントポイントは別途作っておきます。
+
+```shell
+$ mkdir ~/pixel
+```
+
+で、rsyncを走らせてみたら全部のファイルを再同期しているようです。えええ。`jmtpfs`と`go-mtpfs`とでファイルの見せかたがどこか違っているのだろうか…。
