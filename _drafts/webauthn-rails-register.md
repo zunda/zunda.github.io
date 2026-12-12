@@ -11,6 +11,34 @@ categories: webauthn fidou2f fido2 rails
 
 本稿は作業の進捗に従って更新します。
 
-ログインすると現在のユーザーとセッションを確認できるようにしました:
-- https://github.com/zunda/try-webauthn-rails/commit/454865dbd0e6f8cef51b2ce454c77a33393d87af
-- https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36
+## データベースの内容を観察する
+ログインすると[現在のユーザーとセッションを表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)し、さらに、[登録されているWebAuthn認証をホーム画面に表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)してみました。
+
+例えば、第二要素として登録したGoogle Titan Security Keyについて、データベースに下記のような情報が記録されていることがわかります。
+
+| カラム | 値 |
+|---|---|
+| public_key | TODO: エンコード名 |
+| nickname | Titan (登録時に入力したもの) |
+| sign_count | 手元ではログインするたびに9ずつ増える |
+| authentication_factor | second_factor |
+| created_at | 登録時刻 |
+| updated_at | 最終ログイン時刻 |
+
+Rails 8のコードでは`Current.user`や`Current.session`で現在のユーザーやセッションを参照できるようになったようですが、これらのオブジェクトを利用できるようにするためには、まず、`authenticated?`を呼ぶ必要があるようです。`app/controllers/home_controller.rb`で下記のようにしてインスタンス変数に代入した情報をViewに渡すようにしてみました。
+
+```ruby
+class HomeController < ApplicationController
+  # 中略
+  def index
+    if authenticated?
+      user = Current.user
+      @current = {
+        "User": user,
+        "Session": Current.session,
+      }
+      @webauthn_credentials = user.webauthn_credentials
+    end
+  end
+end
+```
