@@ -42,3 +42,5 @@ class HomeController < ApplicationController
   end
 end
 ```
+
+公開鍵のデコードは、 https://www.w3.org/TR/webauthn-3/#sctn-attested-credential-data あたりが出発点になりそうだ。
