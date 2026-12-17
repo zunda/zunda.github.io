@@ -2,7 +2,7 @@
 layout: post
 title:  "新しいSSDにXubuntu 26.04 LTSをインストールする"
 date:   2026-12-07 13:00:00 -1000
-last_modified_at: 2026-12-11 12:20:00 -1000
+last_modified_at: 2026-12-17 11:20:00 -1000
 categories: xubuntu
 ---
 
@@ -207,7 +207,7 @@ $ sudo vi /etc/postfix/main.cf
 $ echo This is a test | mail -s Test 自分のメールアドレス
 ```
 
-`/etc/postfix/main.cf`に`append_dot_mydomain = no`を追加してfromヘッダのホスト部をFQDNではなくしないと、`/var/log/mail.log`で`status=sent`になっても、Gmailはメールを配達してくれないようです。Fromヘッダのホスト部がFQDNではない場合は、代わりにSMTPサーバへの接続の認証に使ったトークンの持ち主のGmailアドレスが使われるようにみえました。
+`/etc/postfix/main.cf`に`append_dot_mydomain = no`を追加してfromヘッダのホスト部をFQDNではなくしないと、`/var/log/mail.log`で`status=sent`になっても、Gmailはメールを配達してくれないようです(後日、スパムフォルダに配信されていたのに気づきました)。Fromヘッダのホスト部がFQDNではない場合は、代わりにSMTPサーバへの接続の認証に使ったトークンの持ち主のGmailアドレスが使われるようにみえました。
 
 rootへのメールを転送する。
 
