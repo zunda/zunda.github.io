@@ -44,13 +44,12 @@ end
 
 ### 公開鍵
 
-公開鍵をデコードしてみます。webauthn-rubyのコードを、テストを編集しながら彷徨うことで、データベースへ格納しているのはブラウザを通してハードウェアセキュリティキーから得られたJSONをデコードした内容のうち、公開鍵を`WebAuthn::Encoders::Base64UrlEncoder.encode()`したものであることがわかりました。`bundle exec rails console`
-から、同じクラスに定義されている`decoded()`メソッドを呼んでみます。
+公開鍵をデコードしてみます。webauthn-railsの依存先で認証情報を取り扱う[webauthn-ruby](https://github.com/cedarcode/webauthn-ruby)のコードを、テストを編集しながら彷徨うことで、データベースへ格納しているのはブラウザを通してハードウェアセキュリティキーから得られたJSONをデコードした内容のうち、公開鍵を`WebAuthn::Encoders::Base64UrlEncoder.encode()`したものであることがわかりました。`bundle exec rails console`で`irb`を起動して、このクラスに定義されている`decoded()`メソッドを呼んでみます。
 
 ```ruby
 encoded = WebauthnCredential.find(1).public_key
 decoded = WebAuthn::Encoders::Base64UrlEncoder.decode(encoded)
-key = COSE::Key.deserialize(k) #=>
+key = COSE::Key.deserialize(decoded) #=>
 <COSE::Key::EC2:
  @alg=-7,
  @base_iv=nil,
@@ -58,8 +57,8 @@ key = COSE::Key.deserialize(k) #=>
  @d=nil,
  @key_ops=nil,
  @kid=nil,
- @x= "32バイトのバイナリ列",
- @y= "32バイトの別のバイナリ列">
+ @x="32バイトのバイナリ列",
+ @y="32バイトの別のバイナリ列">
 ```
 
 この鍵は、[RFC 9053: CBOR Object Signing and Encryption (COSE): Initial Algorithms](https://www.rfc-editor.org/info/rfc9053/#name-ecdsa)より、EC2 (2座標楕円) 鍵で、`x`と`y`の値がそれぞれ256ビットなので、P-256の楕円暗号の公開鍵と言えそうです。`alg:-7`はECDSA w/ SHA-256なのでハッシュ関数はSHA-256のようです。
