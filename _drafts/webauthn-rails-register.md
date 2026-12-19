@@ -11,9 +11,9 @@ categories: webauthn fidou2f fido2 rails
 本稿は作業の進捗に従って更新します。
 
 ## データベースの内容を観察する
-ログインすると[現在のユーザーとセッションを表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)し、さらに、[登録されているWebAuthn認証をホーム画面に表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)してみました。
+ログインすると[現在のユーザーとセッションを表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)し、さらに、[登録されているWebAuthn認証をホーム画面に表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)してみる。
 
-例えば、第二要素として登録したGoogle Titan Security Keyについて、データベースに下記のような情報が記録されていることがわかります。
+例えば、第二要素として登録したGoogle Titan Security Keyについて、データベースに下記のような情報が記録されていることがわかる。
 
 | カラム | 値 |
 |---|---|
@@ -24,7 +24,7 @@ categories: webauthn fidou2f fido2 rails
 | created_at | 登録時刻 |
 | updated_at | 最終ログイン時刻 |
 
-Rails 8のコードでは`Current.user`や`Current.session`で現在のユーザーやセッションを参照できるようになったようですが、これらのオブジェクトを利用できるようにするためには、まず、`authenticated?`を呼ぶ必要があるようです。`app/controllers/home_controller.rb`で下記のようにしてインスタンス変数に代入した情報をViewに渡すようにしてみました。
+Rails 8のコードでは`Current.user`や`Current.session`で現在のユーザーやセッションを参照できるようになったようだが、これらのオブジェクトを利用できるようにするためには、まず、`authenticated?`を呼ぶ必要があるようだ。`app/controllers/home_controller.rb`で下記のようにしてインスタンス変数に代入した情報をViewに渡すようにしてみた。
 
 ```ruby
 class HomeController < ApplicationController
@@ -44,7 +44,7 @@ end
 
 ### 公開鍵
 
-公開鍵をデコードしてみます。webauthn-railsの依存先で認証情報を取り扱う[webauthn-ruby](https://github.com/cedarcode/webauthn-ruby)のコードを、テストを編集しながら彷徨うことで、データベースへ格納しているのはブラウザを通してハードウェアセキュリティキーから得られたJSONをデコードした内容のうち、公開鍵を`WebAuthn::Encoders::Base64UrlEncoder.encode()`したものであることがわかりました。`bundle exec rails console`で`irb`を起動して、このクラスに定義されている`decoded()`メソッドを呼んでみます。
+公開鍵をデコードしてみる。webauthn-railsの依存先で認証情報を取り扱う[webauthn-ruby](https://github.com/cedarcode/webauthn-ruby)のコードを、テストを編集しながら彷徨うことで、データベースへ格納しているのはブラウザを通してハードウェアセキュリティキーから得られたJSONをデコードした内容のうち、公開鍵を`WebAuthn::Encoders::Base64UrlEncoder.encode()`したものであることがわかった。`bundle exec rails console`で`irb`を起動して、このクラスに定義されている`decoded()`メソッドを呼んでみる。
 
 ```ruby
 encoded = WebauthnCredential.find(1).public_key
@@ -61,4 +61,4 @@ key = COSE::Key.deserialize(decoded) #=>
  @y="32バイトの別のバイナリ列">
 ```
 
-この鍵は、[RFC 9053: CBOR Object Signing and Encryption (COSE): Initial Algorithms](https://www.rfc-editor.org/info/rfc9053/#name-ecdsa)より、EC2 (2座標楕円) 鍵で、`x`と`y`の値がそれぞれ256ビットなので、P-256の楕円暗号の公開鍵と言えそうです。`alg:-7`はECDSA w/ SHA-256なのでハッシュ関数はSHA-256のようです。
+この鍵は、[RFC 9053: CBOR Object Signing and Encryption (COSE): Initial Algorithms](https://www.rfc-editor.org/info/rfc9053/#name-ecdsa)より、EC2 (two coordinate elliptic curve) 鍵タイプで、`x`と`y`の値がそれぞれ256ビットなので、P-256の楕円暗号の公開鍵と言えそうだ。`alg:-7`はelliptic curve digital signature algorithm (ECDSA) w/ SHA-256なのでハッシュ関数はSHA-256のようだ。
