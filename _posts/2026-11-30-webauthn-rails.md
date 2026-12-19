@@ -15,7 +15,7 @@ categories: webauthn fidou2f fido2 rails
 本稿は作業の進捗に従って更新します。
 
 ## Rails Authentication system
-[webauthn-railsのREADME](https://github.com/cedarcode/webauthn-rails#readme)によると、このgemは[Rails Authentication system](https://guides.rubyonrails.org/security.html)を基礎として構築されているとのこと。まずはRails 8デフォルトのauthentidation generatorを利用してパスワードでログインできるサービスを書きます。
+[webauthn-railsのREADME](https://github.com/cedarcode/webauthn-rails#readme)によると、このgemは[Rails Authentication system](https://guides.rubyonrails.org/security.html)を基礎として構築されているとのこと。まずはRails 8デフォルトのauthentidation generatorを利用してパスワードでログインできるサービスを書く。
 
 ### Rails new
 新しいディレクトリで`rails`コマンドが動くようにして対象のサービスの雛形を生成してもらう。執筆時の最新のRubyは4.0.10でした。`rails new`をするのも久しぶりなので、`--help`で表示されたオプションから不要そうなものをskipしておく。
