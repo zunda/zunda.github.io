@@ -44,7 +44,7 @@ end
 
 ### 公開鍵
 
-公開鍵をデコードしてみます。webauthn-rubyのコードを、テストを編集しながら彷徨うことで、データベースへ格納しているのはブラウザを通してハードウェアセキュリティキーから得られたJSONをデコードした内容のうち公開鍵を`WebAuthn::Encoders::Base64UrlEncoder.encode()`してものであることがわかりました。`bundle exec rails console`
+公開鍵をデコードしてみます。webauthn-rubyのコードを、テストを編集しながら彷徨うことで、データベースへ格納しているのはブラウザを通してハードウェアセキュリティキーから得られたJSONをデコードした内容のうち、公開鍵を`WebAuthn::Encoders::Base64UrlEncoder.encode()`したものであることがわかりました。`bundle exec rails console`
 から、同じクラスに定義されている`decoded()`メソッドを呼んでみます。
 
 ```ruby
