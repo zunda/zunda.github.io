@@ -1,7 +1,6 @@
 ---
 layout: post
 title:  "ハードウェアセキュリティキーを使うサービスを書いてみる・観察編"
-date:   2026-12-31 00:00:00 -1000
 categories: webauthn fidou2f fido2 rails
 ---
 
@@ -43,4 +42,24 @@ class HomeController < ApplicationController
 end
 ```
 
-公開鍵のデコードは、 https://www.w3.org/TR/webauthn-3/#sctn-attested-credential-data あたりが出発点になりそうだ。
+### 公開鍵
+
+公開鍵をデコードしてみます。webauthn-rubyのコードを、テストを編集しながら彷徨うことで、データベースへ格納しているのはブラウザを通してハードウェアセキュリティキーから得られたJSONをデコードした内容のうち公開鍵を`WebAuthn::Encoders::Base64UrlEncoder.encode()`してものであることがわかりました。`bundle exec rails console`
+から、同じクラスに定義されている`decoded()`メソッドを呼んでみます。
+
+```ruby
+encoded = WebauthnCredential.find(1).public_key
+decoded = WebAuthn::Encoders::Base64UrlEncoder.decode(encoded)
+key = COSE::Key.deserialize(k) #=>
+<COSE::Key::EC2:
+ @alg=-7,
+ @base_iv=nil,
+ @crv=1,
+ @d=nil,
+ @key_ops=nil,
+ @kid=nil,
+ @x= "32バイトのバイナリ列",
+ @y= "32バイトの別のバイナリ列">
+```
+
+この鍵は、[RFC 9053: CBOR Object Signing and Encryption (COSE): Initial Algorithms](https://www.rfc-editor.org/info/rfc9053/#name-ecdsa)より、EC2 (2座標楕円) 鍵で、`x`と`y`の値がそれぞれ256ビットなので、P-256の楕円暗号の公開鍵と言えそうです。`alg:-7`はECDSA w/ SHA-256なのでハッシュ関数はSHA-256のようです。
