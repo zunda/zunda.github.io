@@ -2,7 +2,7 @@
 layout: post
 title:  "ハードウェアセキュリティキーを使うサービスを書いてみる・実装編"
 date:   2026-11-30 16:10:00 -1000
-last_modified_at: 2026-12-04 16:50:00 -1000
+last_modified_at: 2026-12-20 22:30:00 -1000
 categories: webauthn fidou2f fido2 rails
 ---
 
@@ -240,8 +240,9 @@ $ bin/rails generate webauthn_authentication
       create    app/views/second_factor_authentications/new.html.erb
       create    app/views/second_factor_webauthn_credentials/new.html.erb
       append    app/views/sessions/new.html.erb
-You must either be running with node (package.json) or importmap-rails (config/importmap.rb) to use this gem.
-You must either be running with node (package.json) or importmap-rails (config/importmap.rb) to use this gem.
+      create  app/javascript/controllers/webauthn_credentials_controller.js
+Appending: pin "@github/webauthn-json/browser-ponyfill", to: "https://ga.jspm.io/npm:@github/webauthn-json@2.1.1/dist/esm/webauthn-json.browser-ponyfill.js"
+      append  config/importmap.rb
          run  bundle add webauthn
       create  config/initializers/webauthn.rb
     generate  migration
