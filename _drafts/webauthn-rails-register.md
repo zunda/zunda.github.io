@@ -26,7 +26,7 @@ categories: webauthn fidou2f fido2 rails
 
 と書いてある。
 
-2026年12月現在は、このポリフィルは、webauthn-rails-0.1.2が生成した`app/javascript/controllers/webauthn_credentials_controller.js`から関数名を`createWebAuthnJSON()`や`getWebAuthnJSON()`に変えた上で呼ばれている。これらの関数に渡すオプションは、アプリケーションへの`POST`リクエストで取得していて、これらの関数が返す結果はフォームの送信としてアプリケーションに返しているようだ。
+2026年12月現在は、このポリフィルは、webauthn-rails-0.1.2が生成した`app/javascript/controllers/webauthn_credentials_controller.js`から関数名を`createWebAuthnJSON()`や`getWebAuthnJSON()`に変えた上で呼ばれている。これらの関数に渡すオプションは、アプリケーションの`./create_options`への`POST`リクエストで取得していて、これらの関数が返す結果はフォームの送信としてアプリケーションに返しているようだ。
 
 ```javascript
 import { Controller } from "@hotwired/stimulus";
@@ -120,6 +120,8 @@ export async function get(
   return response;
 }
 ```
+
+これをふまえて、[アプリケーションがWebAuthn関数に渡すオプションとWebAuthn関数から得られた結果をログに残すように変更](https://github.com/zunda/try-webauthn-rails/commit/1fe6e81715b8dc4f399b5ba180a5fd81781b708a)した。ログには認証器に送られたチャレンジの値なども記録されるので注意が必要だろう。
 
 ## データベースの内容を観察する
 ログインすると[現在のユーザーとセッションを表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)し、さらに、[登録されているWebAuthn認証をホーム画面に表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)してみる。
