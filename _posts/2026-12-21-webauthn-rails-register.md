@@ -1,14 +1,15 @@
 ---
 layout: post
 title:  "ハードウェアセキュリティキーを使うサービスを書いてみる・観察編"
+date:   2026-12-21 16:40:00 -1000
 categories: webauthn fidou2f fido2 rails
 ---
 
 2026年秋にTwitter/Xの日本語圏でYubiKeyが流行っているのを眺めて、そろそろ自分でサービス側を触ってみたいなあと思い始めました。その第一歩として、[勉強編]({% link _posts/2026-11-29-webauthn-api.md %})でWeb Authentication APIの概要をまとめ、[実装編]({% link _posts/2026-11-30-webauthn-rails.md %})でRailsアプリケーションを実装してみました。本編では、このアプリケーションの動作を観察していきます。
 
-この記事で作業を進めているコードを[zunda/try-webauthn-rails](https://github.com/zunda/try-webauthn-rails)で公開しています。Force pushが起きる可能性が高いです。
+これらの記事の執筆を通して、筆者はWebAuthnなどについて生半可なことを実感しています。おかしい点について[連絡先](https://zunda.ninja/contacts)にツッコミをいただけるとうれしいです。
 
-本稿は作業の進捗に従って更新します。
+これらの記事で書いたコードを[zunda/try-webauthn-rails](https://github.com/zunda/try-webauthn-rails)で公開しています。
 
 ## ブラウザで実行されているJavaScriptコード
 [勉強編]({% link _posts/2026-11-29-webauthn-api.md %})で見たように、ブラウザとハードウェアセキュリティキーとがやりとりするには、非同期関数`navigator.credentials.create()`や`navigator.credentials.get()`が呼ばれている。これらの非同期関数を含むコードがどこで生成されているか確認した。

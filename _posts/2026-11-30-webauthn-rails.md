@@ -10,9 +10,7 @@ categories: webauthn fidou2f fido2 rails
 
 いちからRailsのアプリケーションを書くのは久しぶりで、いろいろと作法を忘れています。おかしい点があれば[連絡先](https://zunda.ninja/contacts)にツッコミをいただけるとうれしいです。
 
-この記事で作業を進めているコードを[zunda/try-webauthn-rails](https://github.com/zunda/try-webauthn-rails)で公開しています。Force pushが起きる可能性が高いです。
-
-本稿は作業の進捗に従って更新します。
+この記事で書いたコードを[zunda/try-webauthn-rails](https://github.com/zunda/try-webauthn-rails)で公開しています。
 
 ## Rails Authentication system
 [webauthn-railsのREADME](https://github.com/cedarcode/webauthn-rails#readme)によると、このgemは[Rails Authentication system](https://guides.rubyonrails.org/security.html)を基礎として構築されているとのこと。まずはRails 8デフォルトのauthentidation generatorを利用してパスワードでログインできるサービスを書く。
@@ -320,3 +318,5 @@ $ bundle exec rails console
 ```
 
 ここまでの作業で、このアプリケーションでログイン・ログアウト・第二認証要素の登録などができるようになった。
+
+[観察編]({% link _posts/2026-12-21-webauthn-rails-register.md %})に続きます。
