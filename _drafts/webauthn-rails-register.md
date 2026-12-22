@@ -123,7 +123,95 @@ export async function get(
 
 これをふまえて、[アプリケーションがWebAuthn関数に渡すオプションとWebAuthn関数から得られた結果をログに残すように変更](https://github.com/zunda/try-webauthn-rails/commit/1fe6e81715b8dc4f399b5ba180a5fd81781b708a)した。ログには認証器に送られたチャレンジの値なども記録されるので注意が必要だろう。
 
-## データベースの内容を観察する
+なお、第2要素の登録の際には、上記で記録するようにしたログにはデジタル署名等の情報は含まれていなかった。
+
+## WebAuthn関数呼び出し
+上記の変更によってWebAuthn関数に渡しているオプションと返却されている値を確認できる。
+
+### WebAuthn関数へ渡すオプション
+#### 認証器の追加
+第2要素やPasskeyを追加するために`/second_factor_webauthn_credentials/new`や`/passkeys/new`でフォームを表示して、認証器のニックネームを記入してボタンを押した際には、アプリケーションへの`POST`リクエストに対して、`navigator.credentials.create()`に渡すオプションが返される。このオプションには第2要素を追加する場合もPasskeyを追加する場合もほとんど違いがない。
+
+下記は第2要素を追加する場合とPasskeyを追加する場合の共通部分。
+
+```yaml
+--- !ruby/object:WebAuthn::PublicKeyCredential::CreationOptions
+relying_party: !ruby/object:WebAuthn::RelyingParty
+  algorithms:
+  - ES256
+  - PS256
+  - RS256
+  encoding: :base64url
+  allowed_origins:
+  - http://localhost:3000
+  allowed_top_origins:
+  id:
+  name: Try WebAuthn Rails
+  verify_attestation_statement: true
+  verify_cross_origin: false
+  credential_options_timeout: 300000
+  silent_authentication: false
+  acceptable_attestation_types:
+  - None
+  - Self
+  - Basic
+  - AttCA
+  - Basic_or_AttCA
+  - AnonCA
+  legacy_u2f_appid:
+  attestation_root_certificates_finders: []
+  encoder: !ruby/object:WebAuthn::Encoder
+    encoder_klass: !ruby/class 'WebAuthn::Encoders::Base64UrlEncoder'
+timeout: 300000
+extensions: {}
+hints:
+attestation:
+attestation_formats:
+exclude_credentials:
+exclude:
+- 省略
+pub_key_cred_params:
+algs:
+rp: !ruby/object:WebAuthn::PublicKeyCredential::RPEntity
+  name: Try WebAuthn Rails
+  id:
+user: !ruby/object:WebAuthn::PublicKeyCredential::UserEntity
+  name: test@localhost
+  id: 省略
+  display_name: test@localhost
+raw_challenge: !binary |-
+  省略
+```
+
+`exclude`キーにはこれまでに登録した認証器が列挙されるのだろう。例えば、第2要素として登録してあるGoogle Titan Security Keyを、同じユーザーとして、Passkeyとしても登録しようとすると、フォームのページが、
+
+> An attempt was made to use an object that is not, or is no longer, usable.
+
+と警告を表示し、続いて、ブラウザが、
+
+> This device is alredy registered. Try a different device.localhost.
+
+というメッセージを表示する。
+
+`authenticator_selection`には違いが見られ、第2要素を追加する場合は
+
+```yaml
+authenticator_selection:
+  :resident_key: discouraged
+  :user_verification: discouraged
+```
+
+Passkeyを追加する場合は
+
+```yaml
+authenticator_selection:
+  :resident_key: required
+  :user_verification: required
+```
+
+となった。[WebAuthn Railsが提供しているジェネレータのテンプレート](https://github.com/cedarcode/webauthn-rails/tree/main/lib/generators/webauthn_authentication/templates/app/controllers)に定義されている値が、アプリケーションのコントローラにコピーされて、使われているのだろう。
+
+## データベースの内容
 ログインすると[現在のユーザーとセッションを表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)し、さらに、[登録されているWebAuthn認証をホーム画面に表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)してみる。
 
 例えば、第二要素として登録したGoogle Titan Security Keyについて、データベースに下記のような情報が記録されていることがわかる。
@@ -156,7 +244,6 @@ end
 ```
 
 ### 公開鍵
-
 公開鍵をデコードしてみる。webauthn-railsの依存先で認証情報を取り扱う[webauthn-ruby](https://github.com/cedarcode/webauthn-ruby)のコードを、テストを編集しながら彷徨うことで、データベースへ格納しているのはブラウザを通してハードウェアセキュリティキーから得られたJSONをデコードした内容のうち、公開鍵を`WebAuthn::Encoders::Base64UrlEncoder.encode()`したものであることがわかった。`bundle exec rails console`で`irb`を起動して、このクラスに定義されている`decoded()`メソッドを呼んでみる。
 
 ```ruby
@@ -175,3 +262,5 @@ key = COSE::Key.deserialize(decoded) #=>
 ```
 
 この鍵は、[RFC 9053: CBOR Object Signing and Encryption (COSE): Initial Algorithms](https://www.rfc-editor.org/info/rfc9053/#name-ecdsa)より、EC2 (two coordinate elliptic curve) 鍵タイプで、`x`と`y`の値がそれぞれ256ビットなので、P-256の楕円暗号の公開鍵と言えそうだ。`alg:-7`はelliptic curve digital signature algorithm (ECDSA) w/ SHA-256なのでハッシュ関数はSHA-256のようだ。
+
+同じGoogle Titan Session Keyを別のユーザーの第2要素として登録した場合には、`x`や`y`は最初に登録したものと別の値になったので、Google Titan Session Keyが、第2他所の登録の都度、公開鍵暗号鍵対を生成しているように見える。
