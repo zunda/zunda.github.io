@@ -263,4 +263,20 @@ key = COSE::Key.deserialize(decoded) #=>
 
 この鍵は、[RFC 9053: CBOR Object Signing and Encryption (COSE): Initial Algorithms](https://www.rfc-editor.org/info/rfc9053/#name-ecdsa)より、EC2 (two coordinate elliptic curve) 鍵タイプで、`x`と`y`の値がそれぞれ256ビットなので、P-256の楕円暗号の公開鍵と言えそうだ。`alg:-7`はelliptic curve digital signature algorithm (ECDSA) w/ SHA-256なのでハッシュ関数はSHA-256のようだ。
 
-同じGoogle Titan Session Keyを別のユーザーの第2要素として登録した場合には、`x`や`y`は最初に登録したものと別の値になったので、Google Titan Session Keyが、第2他所の登録の都度、公開鍵暗号鍵対を生成しているように見える。
+同じハードウェアセキュリティキーを別のユーザーの第2要素として登録した場合には、`x`や`y`は最初に登録したものと別の値になった。ハードウェアセキュリティキーが、第2要素の登録の都度、公開鍵暗号鍵対を生成しているように見える。下記のようにFIDO2をサポートしないGitHubの印の付いた古いYubiKeyでも同様だった。
+
+```shell
+$ ykman info
+Device type: FIDO U2F Security Key
+Firmware version: 4.1.8
+Enabled USB interfaces: FIDO
+
+Applications
+Yubico OTP  	Disabled
+FIDO U2F    	Enabled
+FIDO2       	Not available
+OATH        	Not available
+PIV         	Not available
+OpenPGP     	Not available
+YubiHSM Auth	Not available
+```
