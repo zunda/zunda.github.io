@@ -2,7 +2,7 @@
 layout: post
 title:  "ハードウェアセキュリティキーを使うサービスを書いてみる・観察編"
 date:   2026-12-21 16:40:00 -1000
-last_modified_at: 2026-12-23 16:08:00 -1000
+last_modified_at: 2026-12-23 16:15:00 -1000
 categories: webauthn fidou2f fido2 rails
 ---
 
@@ -257,7 +257,7 @@ raw_challenge: !binary |-
   省略
 ```
 
-手元のGoogle Titan Security Key USB-Aと、Mozilla Firefox 162.0 (64-bit) Snap for Ubuntu canonical-002 - 1.0あるいLadybird Alpha 2026.52.0 (839165a3e2) Linux, x86_64ではログイン済みのアカウントにPasskeyを登録できないようだ。macOS Sequoia 15.8.3のGoogle 158.9.0.8154.108では、PINを設定するダイアログに促されてPINを設定してPasskeyとして登録できた。
+手元のGoogle Titan Security Key USB-Aと、Mozilla Firefox 162.0 (64-bit) Snap for Ubuntu canonical-002 - 1.0あるいLadybird Alpha 2026.52.0 (839165a3e2) Linux, x86_64ではログイン済みのアカウントにPasskeyを登録できないようだ。macOS Sequoia 15.8.3のGoogle 158.9.0.8154.108では、PINを設定するダイアログに促されてPINを設定してPasskeyとして登録できた。この手順でPINを設定した後には、FirefoxでPasskeyを設定できた。
 
 第2要素としての認証器の検証の際のオプション`user_verification: discouraged`が、Passkeyでのログインの際には`user_verification: required`に変化していた。
 
