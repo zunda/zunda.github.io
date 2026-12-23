@@ -2,6 +2,7 @@
 layout: post
 title:  "ハードウェアセキュリティキーを使うサービスを書いてみる・観察編"
 date:   2026-12-21 16:40:00 -1000
+last_modified_at: 2026-12-23 15:30:00 -1000
 categories: webauthn fidou2f fido2 rails
 ---
 
@@ -211,6 +212,52 @@ authenticator_selection:
 ```
 
 となった。[WebAuthn Railsが提供しているジェネレータのテンプレート](https://github.com/cedarcode/webauthn-rails/tree/main/lib/generators/webauthn_authentication/templates/app/controllers)に定義されている値が、アプリケーションのコントローラにコピーされて、使われているのだろう。
+
+#### 認証器の検証
+第2要素を登録したユーザーとしてログインする際にはアプリケーションから第2要素を求める。
+
+```
+--- !ruby/object:WebAuthn::PublicKeyCredential::RequestOptions
+relying_party: !ruby/object:WebAuthn::RelyingParty
+  algorithms:
+  - ES256
+  - PS256
+  - RS256
+  encoding: :base64url
+  allowed_origins:
+  - http://localhost:3000
+  allowed_top_origins:
+  id:
+  name: Try WebAuthn Rails
+  verify_attestation_statement: true
+  verify_cross_origin: false
+  credential_options_timeout: 300000
+  silent_authentication: false
+  acceptable_attestation_types:
+  - None
+  - Self
+  - Basic
+  - AttCA
+  - Basic_or_AttCA
+  - AnonCA
+  legacy_u2f_appid:
+  attestation_root_certificates_finders: []
+  encoder: !ruby/object:WebAuthn::Encoder
+    encoder_klass: !ruby/class 'WebAuthn::Encoders::Base64UrlEncoder'
+timeout: 300000
+extensions: {}
+hints:
+rp_id:
+allow_credentials:
+allow:
+- 省略
+- 省略
+user_verification: discouraged
+raw_challenge: !binary |-
+  省略
+```
+
+手元のGoogle Titan Security Key USB-Aと、Mozilla Firefox 162.0 (64-bit) Snap for Ubuntu canonical-002 - 1.0あるいLadybird Alpha 2026.52.0 (839165a3e2) Linux, x86_64ではログイン済みのアカウントにPasskeyを登録できないようだ。今後の課題とする。
 
 ## データベースの内容
 ログインすると[現在のユーザーとセッションを表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)し、さらに、[登録されているWebAuthn認証をホーム画面に表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)してみる。
