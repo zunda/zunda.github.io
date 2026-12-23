@@ -2,7 +2,7 @@
 layout: post
 title:  "ハードウェアセキュリティキーを使うサービスを書いてみる・観察編"
 date:   2026-12-21 16:40:00 -1000
-last_modified_at: 2026-12-23 15:30:00 -1000
+last_modified_at: 2026-12-23 16:08:00 -1000
 categories: webauthn fidou2f fido2 rails
 ---
 
@@ -216,7 +216,7 @@ authenticator_selection:
 #### 認証器の検証
 第2要素を登録したユーザーとしてログインする際にはアプリケーションから第2要素を求める。
 
-```
+```yaml
 --- !ruby/object:WebAuthn::PublicKeyCredential::RequestOptions
 relying_party: !ruby/object:WebAuthn::RelyingParty
   algorithms:
@@ -257,7 +257,9 @@ raw_challenge: !binary |-
   省略
 ```
 
-手元のGoogle Titan Security Key USB-Aと、Mozilla Firefox 162.0 (64-bit) Snap for Ubuntu canonical-002 - 1.0あるいLadybird Alpha 2026.52.0 (839165a3e2) Linux, x86_64ではログイン済みのアカウントにPasskeyを登録できないようだ。今後の課題とする。
+手元のGoogle Titan Security Key USB-Aと、Mozilla Firefox 162.0 (64-bit) Snap for Ubuntu canonical-002 - 1.0あるいLadybird Alpha 2026.52.0 (839165a3e2) Linux, x86_64ではログイン済みのアカウントにPasskeyを登録できないようだ。macOS Sequoia 15.8.3のGoogle 158.9.0.8154.108では、PINを設定するダイアログに促されてPINを設定してPasskeyとして登録できた。
+
+第2要素としての認証器の検証の際のオプション`user_verification: discouraged`が、Passkeyでのログインの際には`user_verification: required`に変化していた。
 
 ## データベースの内容
 ログインすると[現在のユーザーとセッションを表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)し、さらに、[登録されているWebAuthn認証をホーム画面に表示するように変更](https://github.com/zunda/try-webauthn-rails/commit/b24239581499bfe3071f2e49a4a38f599ad8ad36)してみる。
@@ -272,6 +274,8 @@ raw_challenge: !binary |-
 | `authentication_factor` | `second_factor` |
 | `created_at` | 登録時刻 |
 | `updated_at` | 最終ログイン時刻 |
+
+Passkeyとして登録したGoogle Titan Security Keyについては、`authentication_factor`が`first_factor`となっていた。
 
 Rails 8のコードでは`Current.user`や`Current.session`で現在のユーザーやセッションを参照できるようになったようだが、これらのオブジェクトを利用できるようにするためには、まず、`authenticated?`を呼ぶ必要があるようだ。`app/controllers/home_controller.rb`で下記のようにしてインスタンス変数に代入した情報をViewに渡すようにしてみた。
 
