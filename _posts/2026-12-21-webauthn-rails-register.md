@@ -2,7 +2,7 @@
 layout: post
 title:  "ハードウェアセキュリティキーを使うサービスを書いてみる・観察編"
 date:   2026-12-21 16:40:00 -1000
-last_modified_at: 2026-12-2. 16:30:00 -1000
+last_modified_at: 2026-12-23 21:20:00 -1000
 categories: webauthn fidou2f fido2 rails
 ---
 
@@ -256,15 +256,6 @@ user_verification: discouraged
 raw_challenge: !binary |-
   省略
 ```
-
-手元のGoogle Titan Security Key USB-Aと、Mozilla Firefox 162.0 (64-bit) Snap for Ubuntu canonical-002 - 1.0あるいLadybird Alpha 2026.52.0 (839165a3e2) Linux, x86_64ではログイン済みのアカウントにPasskeyを登録できないようだ。登録の過程でハードウェアセキュリティキーに触れると、アプリケーションが
-
-> Verification failed: WebAuthn::UserVerifiedVerificationError
-
-というエラーを表示する。
-
-macOS Sequoia 15.8.3のGoogle 158.9.0.8154.108では、PINを設定するダイアログに促されてPINを設定してPasskeyとして登録できた。この手順でPINを設定した後には、FirefoxでPasskeyを設定できた。
-
 第2要素としての認証器の検証の際のオプション`user_verification: discouraged`が、Passkeyでのログインの際には`user_verification: required`に変化していた。
 
 ## データベースの内容
@@ -321,7 +312,7 @@ key = COSE::Key.deserialize(decoded) #=>
 
 この鍵は、[RFC 9053: CBOR Object Signing and Encryption (COSE): Initial Algorithms](https://www.rfc-editor.org/info/rfc9053/#name-ecdsa)より、EC2 (two coordinate elliptic curve) 鍵タイプで、`x`と`y`の値がそれぞれ256ビットなので、P-256の楕円暗号の公開鍵と言えそうだ。`alg:-7`はelliptic curve digital signature algorithm (ECDSA) w/ SHA-256なのでハッシュ関数はSHA-256のようだ。
 
-同じハードウェアセキュリティキーを別のユーザーの第2要素として登録した場合には、`x`や`y`は最初に登録したものと別の値になった。ハードウェアセキュリティキーが、第2要素の登録の都度、公開鍵暗号鍵対を生成しているように見える。下記のようにFIDO2をサポートしないGitHubの印の付いた古いYubiKeyでも同様だった。
+同じハードウェアセキュリティキーを別のユーザーの第2要素として登録した場合には、`x`や`y`は最初に登録したものと別の値になった。ハードウェアセキュリティキーが、第2要素の登録の都度、公開鍵暗号鍵対を生成しているように見える。下記のようにFIDO2をサポートしないGitHubのロゴの付いた古いYubiKeyでも同様だった。
 
 ```shell
 $ ykman info
@@ -339,11 +330,21 @@ OpenPGP     	Not available
 YubiHSM Auth	Not available
 ```
 
-## 付録
-### Google ChromeでのGoogle Titan Security Keyの設定
-この記事のために手元のTitan Security Key - FIDO2 USB-A + NFCのPINの消去が必要になった。macOSでChromeを開き、`chrome://settings/securityKeys`より「Reset your security key」をクリックし指示に従ったところ、このメニューの下の行の「This will delete all data on the security keym including its PIN」という注記のほかには特に警告を表示せずリセットが完了した。この状態になったGoogle Titan Security Keyは従前に登録した第2要素やPasskeyの認証には利用できなくなっていた。
+## ハードウェアセキュリティキーのPIN
+PIN (Personal Identification Number、数字だけではなくアルファベットなども設定できるようだ) を設定していないハードウェアセキュリティキーはPasskeyとして登録できない。
 
-Passkeyの登録と独立にPINを設定できる。macOSでChromeを開き、`chrome://settings/securityKeys`より「Create a PIN」をクリックし、指示に従って上記でリセットしたGoogle Titan Security KeyをUSBポートに挿入して操作したら、FirefoxでもPasskeyとして登録できる状態に戻った。このメニューには、「Protect your security key with a PIN (Personal Identification NUmber)」と注記がある。PINには数字だけではなくアルファベットなども設定できるようだ。
+手元のGoogle Titan Security Key USB-Aと、Mozilla Firefox 162.0 (64-bit) Snap for Ubuntu canonical-002 - 1.0あるいLadybird Alpha 2026.52.0 (839165a3e2) Linux, x86_64ではログイン済みのアカウントにPasskeyを登録できないようだ。登録の過程でハードウェアセキュリティキーに触れると、アプリケーションが
+
+> Verification failed: WebAuthn::UserVerifiedVerificationError
+
+というエラーを表示する。
+
+### Google ChromeでのPINの設定
+macOS Sequoia 15.8.3のGoogle 158.9.0.8154.108では、PINを設定するダイアログに促されてPINを設定してPasskeyとして登録できた。この手順でPINを設定した後には、FirefoxでPasskeyを設定できた。
+
+Google Chromeは、Titan Security KeyのPINのリセットにも利用できるようだ。macOSでChromeを開き、`chrome://settings/securityKeys`より「Reset your security key」をクリックし指示に従ったところ、このメニューの下の行の「This will delete all data on the security keym including its PIN」という注記のほかには特に警告を表示せずリセットが完了した。この状態になったGoogle Titan Security Keyではこれまでに登録した第2要素やPasskeyでの認証をできなくなっていた。
+
+Google Chromeで、Passkeyの登録と独立にPINを設定できる。macOSでChromeを開き、`chrome://settings/securityKeys`より「Create a PIN」をクリックし、指示に従って上記でリセットしたGoogle Titan Security KeyをUSBポートに挿入して操作したら、FirefoxでもPasskeyとして登録できる状態に戻った。このメニューには、「Protect your security key with a PIN (Personal Identification NUmber)」と注記がある。
 
 これらの操作はFIDO2に従ったものだろうから、Google Chromeから、YubiKeyのPINと認証情報のリセットやPINの設定も可能かもしれない。
 
