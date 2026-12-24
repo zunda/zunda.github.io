@@ -2,7 +2,7 @@
 layout: post
 title:  "ハードウェアセキュリティキーを使うサービスを書いてみる・観察編"
 date:   2026-12-21 16:40:00 -1000
-last_modified_at: 2026-12-23 10:35:00 -1000
+last_modified_at: 2026-12-2. 16:30:00 -1000
 categories: webauthn fidou2f fido2 rails
 ---
 
@@ -346,3 +346,32 @@ YubiHSM Auth	Not available
 Passkeyの登録と独立にPINを設定できる。macOSでChromeを開き、`chrome://settings/securityKeys`より「Create a PIN」をクリックし、指示に従って上記でリセットしたGoogle Titan Security KeyをUSBポートに挿入して操作したら、FirefoxでもPasskeyとして登録できる状態に戻った。このメニューには、「Protect your security key with a PIN (Personal Identification NUmber)」と注記がある。PINには数字だけではなくアルファベットなども設定できるようだ。
 
 これらの操作はFIDO2に従ったものだろうから、Google Chromeから、YubiKeyのPINと認証情報のリセットやPINの設定も可能かもしれない。
+
+### ykmanコマンドでのYubiKeyの設定
+YubiKeyをPasskeyとして利用する場合、[Yubicoから提供されているツール](https://www.yubico.com/support/download/)でもPINの設定ができそうだ。[Yubicoによるサポートは終わっている](https://www.yubico.com/support/download/yubikey-manager/)が、Ubuntuでは`yubikey-manager`パッケージ(手元では5.8.0-4)で利用可能な`ykman`コマンドは下記のようなヘルプを表示する。
+
+```shell
+$ ykman fido -h
+Usage: ykman fido [OPTIONS] COMMAND [ARGS]...
+
+  Manage the FIDO applications.
+
+  Examples:
+
+    Reset the FIDO (FIDO2 and U2F) applications:
+    $ ykman fido reset
+
+    Change the FIDO2 PIN from 123456 to 654321:
+    $ ykman fido access change-pin --pin 123456 --new-pin 654321
+
+Options:
+  -h, --help  show this message and exit
+
+Commands:
+  info          display general status of the FIDO2 application
+  reset         reset all FIDO applications
+  access        manage the PIN for FIDO
+  config        manage FIDO configuration
+  credentials   manage discoverable (resident) credentials
+  fingerprints  manage fingerprints
+```
